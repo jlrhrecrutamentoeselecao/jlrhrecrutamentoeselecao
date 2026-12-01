@@ -87,8 +87,8 @@
 <div class="toast" id="toast" role="status"></div>
 <script>
 
-const SUPABASE_URL = 'https://vuvpvrcxepggmmbwvrsj.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_ZP78tr2DRiJwtXOX6rcUGw_fBjjg0T_'; 
+const SUPABASE_URL = 'https://fcuotrlpvvvktmmsknue.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_CiJS1duH2KfASGLzZpAAbg_JmS6nHzP'; 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const defaultJobs = [
@@ -248,6 +248,11 @@ function renderLoginForm(customErrorMsg = "") {
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if(error) {
         renderLoginForm(error.message);
+        return;
+      }
+      if(data.user?.app_metadata?.role !== "admin") {
+        await supabaseClient.auth.signOut();
+        renderLoginForm("Esta conta não possui autorização administrativa. Solicite a liberação do administrador do portal.");
         return;
       }
       closeModal();
