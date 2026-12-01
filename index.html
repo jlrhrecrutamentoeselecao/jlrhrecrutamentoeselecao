@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PortalEmpregos: encontre oportunidades e candidate-se online.">
+<title>PortalEmpregos | Oportunidades para sua carreira</title>
+<!-- Favicon com a logo PNG -->
+<link rel="icon" type="image/png" href="https://i.imgur.com/xu12NVa.png">
+<!-- Biblioteca cliente do Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#123f76;--blue2:#1769aa;--ink:#182433;--muted:#657386;--line:#e3e9f0;--bg:#f5f7fa;--green:#18845b;--white:#fff;--shadow:0 12px 36px rgba(22,43,71,.08)}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--blue);font-size:22px;font-weight:800;letter-spacing:-.6px}
+.brand-icon{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.brand-icon img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;}
+.navlinks{display:flex;gap:28px;align-items:center;color:#4c5a6b;font-size:14px;font-weight:600}.navlinks a:hover{color:var(--blue2)}.nav-actions{display:flex;align-items:center;gap:10px}.admin-tools{padding:30px 0 60px}.admin-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.admin-table th,.admin-table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}.admin-table th{background:#edf4fa;color:#29445f}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions .btn{padding:7px 10px;font-size:12px}.status{font-size:11px;font-weight:800;padding:4px 7px;border-radius:5px;background:#e5f6ed;color:#176a46}.status.off{background:#fff0e6;color:#94501b}.admin-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.admin-heading h2{font-size:24px}.admin-intro{font-size:13px;color:var(--muted);margin:0 0 18px}.admin-table-wrap{overflow-x:auto;border-radius:10px}.btn{border:0;border-radius:8px;padding:11px 17px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s}.btn:hover{transform:translateY(-1px)}.btn-outline{border:1px solid #cbd6e2;background:#fff;color:var(--blue)}.btn-primary{background:var(--blue);color:white}.btn-primary:hover{background:#0b315d}.btn-green{background:var(--green);color:white}.btn-soft{background:#eaf3fb;color:var(--blue)}
+.hero{background:linear-gradient(90deg,rgba(10,43,78,.88) 0%,rgba(18,63,118,.72) 48%,rgba(23,105,170,.28) 100%),url("https://i.imgur.com/kWbBeEp.png") center/cover no-repeat;color:white;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:470px;height:470px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-120px;top:-220px;box-shadow:0 0 0 45px rgba(255,255,255,.035),0 0 0 95px rgba(255,255,255,.025)}.hero-inner{padding:65px 0 78px;position:relative;z-index:1}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#d4e9ff;font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:17px}.eyebrow:before{content:"";height:2px;width:24px;background:#8ec8ff}.hero h1{font-size:clamp(32px,4.4vw,51px);line-height:1.12;letter-spacing:-1.6px;max-width:720px;margin-bottom:18px}.hero p{font-size:17px;color:#e0ecf8;max-width:650px}.hero-stats{display:flex;gap:28px;margin-top:30px;flex-wrap:wrap}.stat{font-size:13px;color:#dceafa}.stat strong{display:block;font-size:20px;color:#fff}
+.search-panel{margin-top:-32px;position:relative;z-index:2;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}.search-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr auto;gap:12px;align-items:end}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:12px;font-weight:800;color:#48576a}.field input,.field select,.field textarea{width:100%;border:1px solid #d5dee8;border-radius:8px;background:#fff;padding:12px 13px;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#4389c5;box-shadow:0 0 0 3px #e3f1fd}.search-grid .btn{height:45px;padding-inline:24px}
+.main{padding:42px 0 70px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:21px}.section-kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;color:var(--blue2);margin-bottom:7px}.section-head h2{font-size:28px;letter-spacing:-.7px}.section-head p{color:var(--muted);font-size:14px;margin-top:4px}.count{font-size:13px;color:var(--muted);white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:22px;align-items:start}.job-list{display:flex;flex-direction:column;gap:13px}.job{background:#fff;border:1px solid var(--line);border-radius:12px;padding:21px;transition:.18s;box-shadow:0 2px 7px rgba(20,40,65,.02)}.job:hover{border-color:#b9d0e5;box-shadow:var(--shadow);transform:translateY(-2px)}.job-top{display:flex;justify-content:space-between;gap:14px}.job-title{font-size:18px;font-weight:800;color:#17283b;line-height:1.3}.job-company{color:var(--muted);font-size:13px;margin-top:5px}.tag{font-size:11px;font-weight:800;padding:5px 9px;border-radius:5px;background:#eaf3fb;color:#18558b;white-space:nowrap;height:max-content}.job-meta{display:flex;flex-wrap:wrap;gap:9px 18px;margin:17px 0;color:#58677a;font-size:12px}.job-meta span{display:flex;align-items:center;gap:6px}.job-bottom{border-top:1px solid #edf1f5;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.posted{font-size:12px;color:#7a8795}.job-buttons{display:flex;gap:8px}.job-buttons .btn{font-size:12px;padding:9px 12px}.side-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:21px;margin-bottom:15px}.side-card h3{font-size:16px;margin-bottom:9px}.side-card p{font-size:13px;color:var(--muted);margin-bottom:15px}.side-card ul{list-style:none;display:grid;gap:12px;font-size:13px;color:#45566a}.side-card li{display:flex;gap:9px}.check{color:var(--green);font-weight:900}.about{background:#fff;border-top:1px solid var(--line);padding:48px 0}.about-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}.about h2{font-size:28px;line-height:1.2;margin-bottom:14px}.about p{color:var(--muted);font-size:14px;margin-bottom:12px}.about-box{background:#edf5fc;border-radius:14px;padding:27px}.about-box strong{display:block;font-size:17px;color:var(--blue);margin-bottom:7px}.about-box p{margin:0}.footer{background:#102d4d;color:#d9e5f2;padding:27px 0}.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px}.footer strong{color:white}
+.empty{padding:45px 22px;text-align:center;border:1px dashed #cbd6e2;border-radius:12px;background:#fff;color:var(--muted)}.empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(8,24,42,.58);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}.modal{background:#fff;border-radius:16px;width:min(720px,100%);max-height:90vh;overflow:auto;box-shadow:0 25px 80px rgba(0,0,0,.25)}.modal-head{padding:22px 25px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;align-items:start}.modal-head h2{font-size:22px}.modal-head p{color:var(--muted);font-size:13px;margin-top:4px}.close{border:0;background:#edf2f7;width:34px;height:34px;border-radius:8px;font-size:22px;cursor:pointer;color:#415268}.modal-body{padding:24px 25px}.modal-body h3{font-size:15px;margin:18px 0 8px}.modal-body p,.modal-body li{font-size:14px;color:#536275}.modal-body ul{padding-left:20px;margin-top:8px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-grid .full{grid-column:1/-1}.form-note{background:#fff7e6;color:#7a5818;padding:11px 13px;border-radius:8px;font-size:12px;margin-bottom:16px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.toast{position:fixed;right:20px;bottom:20px;z-index:80;background:#153d67;color:#fff;padding:14px 18px;border-radius:10px;box-shadow:var(--shadow);max-width:min(420px,calc(100% - 40px));display:none;font-size:14px}.toast.show{display:block}.profile-summary{background:#edf5fc;padding:15px;border-radius:9px;margin-bottom:17px;font-size:13px;color:#35536e}
+@media(max-width:1100px){.search-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.search-grid .field:first-child{grid-column:span 2}}
+@media(max-width:900px){.navlinks{gap:15px}.search-grid{grid-template-columns:1fr 1fr}.search-grid .field:first-child{grid-column:1/-1}.search-grid .btn{width:100%}.layout{grid-template-columns:1fr}.side-column{grid-template-columns:1fr 1fr;gap:14px}.side-card{margin:0}.about-grid{gap:25px}}
+@media(max-width:650px){.wrap{width:min(100% - 28px,1160px)}.nav{padding:12px 0;flex-wrap:wrap}.brand{font-size:19px}.brand-icon{width:35px;height:35px}.navlinks{order:3;width:100%;justify-content:space-between;gap:10px;font-size:12px;padding-bottom:4px}.nav-actions .btn{padding:9px 11px;font-size:12px}.hero-inner{padding:48px 0 65px}.hero p{font-size:15px}.hero-stats{gap:17px}.search-panel{padding:14px}.search-grid{grid-template-columns:1fr}.search-grid .field:first-child{grid-column:auto}.main{padding-top:34px}.section-head{align-items:start;flex-direction:column;gap:8px}.section-head h2{font-size:25px}.job{padding:16px}.job-top{flex-direction:column}.job-meta{gap:9px 12px}.job-bottom{align-items:flex-start;flex-direction:column}.job-buttons{width:100%}.job-buttons .btn{flex:1}.side-column{grid-template-columns:1fr}.about-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.modal-head,.modal-body{padding:18px}.footer-inner{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="https://jlrecrutamentoeselecao-portalempregos.netlify.app/" aria-label="PortalEmpregos - início">
+      <span class="brand-icon"><img src="https://i.imgur.com/xu12NVa.png" alt="Logo PE"></span>
+      <span>PortalEmpregos</span>
+    </a>
+    <nav class="navlinks" aria-label="Navegação principal">
+      <a href="https://jlrecrutamentoeselecao-portalempregos.netlify.app/">Início</a>
+      <a href="https://jlrecrutamentoeselecao-sobre.netlify.app">Sobre nós</a>
+      <a href="https://jlrecrutamentoeselecao-portalempregos.netlify.app/#vagas">Vagas abertas</a>
+      <a href="https://jlrecrutamentoeselecao-paraempresas.netlify.app">Para empresas</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-outline" id="loginBtn">Entrar (ADM)</button>
+      <button class="btn btn-outline" id="logoutBtn" style="display:none; color:#b91c1c; border-color:#fca5a5;">Sair</button>
+      <button class="btn btn-primary" id="registerBtn">Criar currículo</button>
+    </div>
+  </div>
+</header>
+<section class="hero" id="inicio">
+  <div class="wrap hero-inner">
+    <div class="eyebrow">Sua carreira, novas possibilidades</div>
+    <h1>O próximo passo da sua carreira começa aqui.</h1>
+    <p>Encontre oportunidades que combinam com seu perfil. Pesquise vagas, crie seu currículo e candidate-se de forma simples.</p>
+    <div class="hero-stats"><div class="stat"><strong id="heroCount">6</strong> oportunidades</div><div class="stat"><strong>100%</strong> gratuito para consultar</div><div class="stat"><strong>Online</strong> do seu jeito</div></div>
+  </div>
+</section>
+<div class="wrap">
+  <section class="search-panel" aria-label="Buscar vagas">
+    <form id="searchForm" class="search-grid">
+      <div class="field"><label for="q">O que você está procurando?</label><input id="q" placeholder="Cargo, palavra-chave ou empresa"></div>
+      <div class="field"><label for="location">Localização</label><select id="location"><option value="">Todas as localidades</option><option>Campo Grande - MS</option><option>Todo o Brasil</option><option>Remoto</option><option>Curitiba - PR</option><option>São Paulo - SP</option></select></div>
+      <div class="field"><label for="contract">Tipo de contrato</label><select id="contract"><option value="">Todos os contratos</option><option>CLT</option><option>PJ</option><option>Freelancer</option><option>Estágio</option><option>Temporário</option></select></div>
+      <div class="field"><label for="area">Área profissional</label><select id="area"><option value="">Todas as áreas</option><option>Administrativo</option><option>Marketing</option><option>Comercial</option><option>Recursos Humanos</option><option>Atendimento</option><option>Tecnologia</option><option>Saúde</option><option>Logística</option></select></div>
+      <div class="field"><label for="mode">Modalidade</label><select id="mode"><option value="">Todas</option><option>Remoto</option><option>Presencial</option><option>Híbrido</option></select></div>
+      <div class="field"><label for="level">Nível de experiência</label><select id="level"><option value="">Todos os níveis</option><option>Estágio</option><option>Auxiliar</option><option>Assistente</option><option>Operacional</option><option>Consultor</option><option>Júnior</option><option>Pleno</option><option>Sênior</option></select></div>
+      <button class="btn btn-primary" type="submit">⌕ Buscar vagas</button>
+    </form>
+  </section>
+</div>
+<main class="main wrap" id="vagas">
+  <div class="section-head"><div><div class="section-kicker">Oportunidades disponíveis</div><h2>Vagas abertas</h2><p>Explore as oportunidades e encontre a próxima etapa da sua trajetória.</p></div><div class="count" id="resultCount" aria-live="polite">6 oportunidades</div></div>
+  <div class="layout">
+    <section class="job-list" id="jobList" aria-live="polite"></section>
+    <aside class="side-column">
+      <div class="side-card"><h3>Seu próximo capítulo profissional</h3><p>Crie seu perfil para organizar suas informações e registrar suas candidaturas neste navegador.</p><button class="btn btn-primary" style="width:100%" id="sideRegister">Criar meu currículo</button></div>
+      <div class="side-card" id="empresas"><h3>Está recrutando?</h3><p>Quer divulgar uma oportunidade no Portal Empregos? Entre em contato com a nossa equipe.</p><button class="btn btn-green" style="width:100%" id="haveJobBtn" type="button">Tenho uma vaga</button></div>
+      <div class="side-card"><h3>Como funciona</h3><ul><li><span class="check">✓</span><span>Encontre vagas por palavra-chave e localidade.</span></li><li><span class="check">✓</span><span>Preencha seus dados profissionais.</span></li><li><span class="check">✓</span><span>Registre sua candidatura às oportunidades.</span></li></ul></div>
+    </aside>
+  </div>
+</main>
+<section class="admin-tools wrap" id="adminPanel" hidden><div class="admin-heading"><h2>Painel de vagas</h2><button class="btn btn-primary" id="newJobBtn">＋ Cadastrar vaga</button></div><p class="admin-intro">Gerencie as oportunidades e visualize as candidaturas diretamente vinculadas a cada vaga no banco de dados.</p><div class="admin-table-wrap" id="adminTable"></div></section>
+<section class="about" id="sobre"><div class="wrap about-grid"><div><div class="section-kicker">Sobre o PortalEmpregos</div><h2>Conectando pessoas a novas oportunidades.</h2><p>O PortalEmpregos foi pensado para tornar a busca por trabalho mais clara, acessível e organizada.</p><p>Nosso objetivo é aproximar candidatos e oportunidades em um ambiente simples, com informações objetivas sobre cada vaga.</p></div><div class="about-box"><strong>Uma busca mais simples começa com um perfil completo.</strong><p>Organize suas experiências, formação e habilidades em um só lugar. Nesta versão demonstrativa, os dados ficam apenas no armazenamento local do navegador.</p></div></div></section>
+<footer class="footer"><div class="wrap footer-inner"><div><strong>PortalEmpregos</strong><br>Oportunidades para sua carreira.</div><div>Versão oficial com todos os direitos reservados. ©2026 jlrecrutamentoeselecao-portalempregos.netlify.app</div><div><a href="https://jlrecrutamentoeselecao-sobre.netlify.app">Sobre</a></div></div></footer>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Título</h2><p id="modalSubtitle"></p></div><button class="close" id="closeModal" aria-label="Fechar">×</button></div><div class="modal-body" id="modalBody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+
+const SUPABASE_URL = 'https://vuvpvrcxepggmmbwvrsj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_ZP78tr2DRiJwtXOX6rcUGw_fBjjg0T_'; 
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const defaultJobs = [
+{id:1,title:"Auxiliar Administrativo",company:"Empresa parceira",location:"Campo Grande - MS",contract:"CLT",level:"Auxiliar",area:"Administrativo",mode:"Presencial",date:"18/10/2026",description:"Apoiar as rotinas administrativas, organizar documentos, atualizar planilhas e auxiliar no atendimento a clientes e fornecedores.",requirements:["Conhecimentos básicos de informática e planilhas","Boa comunicação e organização","Ensino médio completo desejável"],benefits:"A combinar com a empresa contratante."},
+{id:2,title:"Assistente de Marketing Digital",company:"Empresa parceira",location:"Remoto",contract:"CLT",level:"Assistente",area:"Marketing",mode:"Remoto",date:"17/10/2026",description:"Apoiar a produção de conteúdo digital, acompanhar calendários editoriais e auxiliar no monitoramento de campanhas e redes sociais.",requirements:["Conhecimento de redes sociais","Boa escrita e organização","Portfólio ou projetos pessoais são diferenciais"],benefits:"A combinar com a empresa contratante."},
+{id:3,title:"Consultor Comercial",company:"Empresa parceira",location:"São Paulo - SP",contract:"PJ",level:"Consultor",area:"Comercial",mode:"Híbrido",date:"16/10/2026",description:"Prospectar clientes, compreender necessidades, apresentar soluções e acompanhar negociações comerciais.",requirements:["Comunicação e negociação","Organização de pipeline comercial","Experiência em vendas será valorizada"],benefits:"Remuneração e comissão a combinar."},
+{id:4,title:"Assistente de Recrutamento e Seleção",company:"Consultoria parceira",location:"Remoto",contract:"Freelancer",level:"Assistente",area:"Recursos Humanos",mode:"Remoto",date:"15/10/2026",description:"Apoiar triagem curricular, contato inicial com candidatos, organização de entrevistas e atualização de planilhas de acompanhamento.",requirements:["Boa comunicação escrita e verbal","Organização e discrição no tratamento de dados","Experiência com recrutamento será diferencial"],benefits:"Projeto freelancer, conditions a combinar."},
+{id:5,title:"Atendente de Loja",company:"Comércio parceiro",location:"Campo Grande - MS",contract:"CLT",level:"Operacional",area:"Atendimento",mode:"Presencial",date:"14/10/2026",description:"Recepcionar clientes, esclarecer dúvidas, organizar produtos e apoiar as atividades diárias da loja.",requirements:["Ensino médio completo desejável","Simpatia e foco no atendimento","Disponibilidade de horário"],benefits:"A combinar com a empresa contratante."},
+{id:6,title:"Estágio em Recursos Humanos",company:"Empresa parceira",location:"Curitiba - PR",contract:"Estágio",level:"Estágio",area:"Recursos Humanos",mode:"Híbrido",date:"13/10/2026",description:"Dar suporte aos processos de RH, atualização de cadastros, organização de documentos e comunicação com candidatos.",requirements:["Estar cursando graduação relacionada","Conhecimento básico de escritório","Interesse em aprender rotinas de RH"],benefits:"Bolsa e benefícios a combinar."}
+];
+const loadJobs = () => {try {const saved=JSON.parse(localStorage.getItem("pe_jobs")||"null"); return Array.isArray(saved)?saved:defaultJobs.map(j=>({...j,published:true}));} catch {return defaultJobs.map(j=>({...j,published:true}));}};
+let jobs = loadJobs();
+const saveJobs = () => localStorage.setItem("pe_jobs",JSON.stringify(jobs));
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const getProfile = () => {try{return JSON.parse(localStorage.getItem("pe_profile")||"null")}catch{return null}};
+let currentJob = null;
+function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3600)}
+function openModal(title,subtitle,body){$("modalTitle").textContent=title;$("modalSubtitle").textContent=subtitle||"";$("modalBody").innerHTML=body;$("modalBackdrop").classList.add("open");document.body.style.overflow="hidden"}
+function closeModal(){$("modalBackdrop").classList.remove("open");document.body.style.overflow=""}
+function normalizeText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR")}
+function filteredJobs(){const q=normalizeText($("q").value.trim()),loc=$("location").value,contract=$("contract").value,area=$("area").value,mode=$("mode").value,level=$("level").value;return jobs.filter(j=>j.published!==false).filter(j=>{const hay=normalizeText([j.title,j.company,j.area,j.description,j.level,j.location,j.contract,j.mode].join(" "));let locOk=true;if(loc==="Remoto")locOk=j.mode==="Remoto";else if(loc==="Todo o Brasil")locOk=true;else if(loc)locOk=j.location===loc;return (!q||hay.includes(q))&&locOk&&(!contract||j.contract===contract)&&(!area||j.area===area)&&(!mode||j.mode===mode)&&(!level||j.level===level)})}
+function renderJobs(){const list=filteredJobs();$("resultCount").textContent=`${list.length}${list.length===1?"oportunidade":"oportunidades"}`;$("heroCount").textContent=jobs.length;if(!list.length){$("jobList").innerHTML='<div class="empty"><strong>Nenhuma vaga encontrada</strong>Tente mudar a palavra-chave ou os filtros de busca.<br><button class="btn btn-outline" style="margin-top:15px" onclick="clearFilters()">Limpar filtros</button></div>';return}
+$("jobList").innerHTML=list.map(j=>`<article class="job"><div class="job-top"><div><h3 class="job-title">${esc(j.title)}</h3><div class="job-company">${esc(j.company)}</div></div><span class="tag">${esc(j.area)}</span></div><div class="job-meta"><span>⌖ ${esc(j.location)}</span><span>▣${esc(j.contract)}</span><span>◷ ${esc(j.mode)}</span><span>♙${esc(j.level)}</span></div><div class="job-bottom"><span class="posted">Publicada em ${esc(j.date)}</span><div class="job-buttons"><button class="btn btn-outline" onclick="showDetails(${j.id})">Ver detalhes</button><button class="btn btn-primary" onclick="startApplication(${j.id})">Candidatar-se</button></div></div></article>`).join("")}
+function showDetails(id){const j=jobs.find(x=>x.id===id);if(!j)return;currentJob=j;openModal(j.title,j.company,`<div class="job-meta"><span>⌖ ${esc(j.location)}</span><span>▣${esc(j.contract)}</span><span>◷ ${esc(j.mode)}</span><span>♙${esc(j.level)}</span></div><h3>Sobre a oportunidade</h3><p>${esc(j.description)}</p><h3>Requisitos</h3><ul>${j.requirements.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><h3>Benefícios e condições</h3><p>${esc(j.benefits)}</p><div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Fechar</button><button class="btn btn-primary" onclick="startApplication(${j.id})">Candidatar-se</button></div>`)}
+
+function openEmBreve(){
+  openModal("Criar currículo", "Novidades em breve", `<div style="text-align:center; padding: 20px 0;"><h3 style="font-size: 20px; color: var(--blue); margin-bottom: 10px;">Em breve!</h3><p style="color: var(--muted); font-size: 15px;">Esta funcionalidade estará disponível em breve no PortalEmpregos.</p></div><div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">Entendi</button></div>`);
+}
+
+function startApplication(id) {
+  currentJob = jobs.find(x => x.id === id);
+  if (!currentJob) return;
+
+  openModal("Candidatura para a vaga", currentJob.title, `
+    <form id="applyForm">
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Preencha seus dados para se candidatar à vaga de <strong>${esc(currentJob.title)}</strong>:</p>
+      <div class="field"><label>Nome completo *</label><input id="appName" required placeholder="Seu nome completo"></div>
+      <div class="field" style="margin-top:10px;"><label>E-mail de contato *</label><input id="appEmail" type="email" required placeholder="seu@email.com"></div>
+      <div class="field" style="margin-top:10px;"><label>Telefone / WhatsApp *</label><input id="appPhone" required placeholder="(67) 99999-9999"></div>
+      <div class="field" style="margin-top:10px;"><label>Indique suas formações *</label><input id="appFormacao" required placeholder="Ex: Ensino Médio, Graduação em TI..."></div>
+      <div class="field" style="margin-top:10px;"><label>Indique seus cursos</label><input id="appCursos" placeholder="Ex: Excel, Inglês, Atendimento..."></div>
+      <div class="field" style="margin-top:10px;"><label>Breve resumo profissional</label><textarea id="appExp" rows="3" placeholder="Fale um pouco sobre sua experiência..."></textarea></div>
+      <div class="field" style="margin-top:10px;"><label>Anexar Currículo (PDF ou Imagem)</label><input id="appCv" type="file" accept=".pdf,image/*" style="padding:8px;"></div>
+      <div class="modal-actions" style="margin-top:18px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" type="submit">Enviar Candidatura</button>
+      </div>
+    </form>
+  `);
+
+  $("applyForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("appName").value.trim();
+    const email = $("appEmail").value.trim();
+    const phone = $("appPhone").value.trim();
+    const formacao = $("appFormacao").value.trim();
+    const cursos = $("appCursos").value.trim();
+    const exp = $("appExp").value.trim();
+    const cvFile = $("appCv").files[0];
+    const cvName = cvFile ? cvFile.name : "Não anexado";
+
+    if (supabaseClient) {
+      await supabaseClient.from('candidaturas').insert([
+        { 
+          "Nome completo *": name, 
+          "E-mail de contato *": email, 
+          "Telefone / WhatsApp *": phone,
+          "Indique suas formações *": formacao,
+          "Indique seus cursos*": cursos,
+          "Breve resumo profissional": exp,
+          "Anexar Curriculo (PDF ou Imagem)": cvName,
+          "vaga_titulo": currentJob.title
+        }
+      ]);
+    }
+
+    const whatsappMsg = `OLÁ, ESSAS SÃO AS MINHAS INFORMAÇÕES PARA A CANDIDATURA PARA O CARGO DE: *${currentJob.title}*
+
+👤 *Nome:* ${name}
+📧 *E-mail:* ${email}
+📱 *Telefone:* ${phone}
+🎓 *Formação:* ${formacao}
+📚 *Cursos:* ${cursos}
+💬 *Resumo:* ${exp}
+📄 *Currículo:* ${cvName}
+
+✔️ ANEXE SEU CURRICULO ATUALIZADO!
+👇​👇​👇​👇​`;
+
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=5567981004098&text=${encodeURIComponent(whatsappMsg)}`;
+
+    closeModal();
+    window.location.href = whatsappUrl;
+  });
+}
+
+function openLogin(){
+  const isAdminOpen = !$("adminPanel").hidden;
+  if(isAdminOpen){
+    toggleAdminMode(false);
+    $("logoutBtn").style.display = "none";
+    toast("Sessão administrativa encerrada.");
+    return;
+  }
+  renderLoginForm(false);
+}
+
+function renderLoginForm(customErrorMsg = "") {
+  let errorHtml = customErrorMsg ? `
+    <div style="background:#fff2f2; border:1px solid #f87171; color:#b91c1c; padding:12px; border-radius:8px; font-size:13px; margin-bottom:16px; text-align:center;">
+      <strong>Erro ao autenticar:</strong><br>${customErrorMsg}
+      <div style="margin-top:10px;">
+        <button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:12px;" onclick="renderLoginForm('')">Tentar novamente</button>
+      </div>
+    </div>` : "";
+  
+  let formBody = errorHtml + `
+    <form id="loginForm">
+      <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" required placeholder="seu@email.com"></div>
+      <div class="field" style="margin-top:12px;">
+        <label for="loginPassword">Senha</label>
+        <div style="position:relative; display:flex; align-items:center;">
+          <input id="loginPassword" type="password" required placeholder="Sua senha" style="padding-right:45px;">
+          <button type="button" id="togglePasswordBtn" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:16px; color:#657386;" title="Mostrar/Esconder senha">👁</button>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top:15px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" type="submit">Entrar</button>
+      </div>
+    </form>
+  `;
+
+  openModal("Painel Administrativo (ADM)", "Informe suas credenciais de acesso.", formBody);
+
+  const toggleBtn = $("togglePasswordBtn");
+  const pwdInput = $("loginPassword");
+  if(toggleBtn && pwdInput) {
+    toggleBtn.addEventListener("click", () => {
+      if(pwdInput.type === "password") {
+        pwdInput.type = "text";
+        toggleBtn.textContent = "👁️‍🗨️";
+      } else {
+        pwdInput.type = "password";
+        toggleBtn.textContent = "👁";
+      }
+    });
+  }
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+    
+    if(supabaseClient) {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if(error) {
+        renderLoginForm(error.message);
+        return;
+      }
+      closeModal();
+      toggleAdminMode(true);
+      $("logoutBtn").style.display = "inline-flex";
+      toast("Autenticado com sucesso via Supabase!");
+    } else {
+      renderLoginForm("Cliente Supabase não configurado.");
+    }
+  });
+}
+
+function handleLogout(){
+  if(supabaseClient) supabaseClient.auth.signOut();
+  toggleAdminMode(false);
+  $("logoutBtn").style.display = "none";
+  toast("Você saiu da sessão.");
+}
+
+function toggleAdminMode(enable){
+  const panel = $("adminPanel");
+  if(enable){
+    panel.hidden = false;
+    renderAdminTable();
+    panel.scrollIntoView({behavior:"smooth"});
+  } else {
+    panel.hidden = true;
+  }
+}
+
+async function renderAdminTable() {
+  const wrap = $("adminTable");
+  
+  let candidaturasPorVagaHtml = "";
+  if (supabaseClient) {
+    const { data: cands, error } = await supabaseClient
+      .from('candidaturas')
+      .select('*')
+      .order('id', { ascending: false });
+
+    if (!error && cands && cands.length > 0) {
+      candidaturasPorVagaHtml = `
+        <h3 style="margin: 35px 0 12px; font-size:19px; color:var(--blue);">Candidaturas Recebidas por Oportunidade</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:15px;">Abaixo estão os candidatos que se inscreveram nas vagas:</p>
+        <table class="admin-table" style="margin-bottom: 30px;">
+          <thead>
+            <tr>
+              <th>Oportunidade (Vaga)</th>
+              <th>Candidato</th>
+              <th>Contato</th>
+              <th>Formação / Cursos</th>
+              <th>Currículo</th>
+              <th>Resumo</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${cands.map(c => `
+              <tr>
+                <td><strong style="color:var(--blue2);">${esc(c.vaga_titulo || 'Vaga Geral')}</strong></td>
+                <td><strong>${esc(c["Nome completo *"])}</strong></td>
+                <td>${esc(c["E-mail de contato *"])}<br><small>${esc(c["Telefone / WhatsApp *"])}</small></td>
+                <td>${esc(c["Indique suas formações *"])}<br><small style="color:var(--muted)">${esc(c["Indique seus cursos*"] || '')}</small></td>
+                <td><span style="background:#eaf3fb; color:var(--blue2); padding:3px 6px; border-radius:4px; font-size:11px; font-weight:700;">${esc(c["Anexar Curriculo (PDF ou Imagem)"] || 'Não enviado')}</span></td>
+                <td><small>${esc(c["Breve resumo profissional"] || 'N/A')}</small></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    } else {
+      candidaturasPorVagaHtml = `
+        <h3 style="margin: 35px 0 12px; font-size:19px; color:var(--blue);">Candidaturas Recebidas por Oportunidade</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:20px;">Nenhuma candidatura registrada no banco de dados até o momento.</p>
+      `;
+    }
+  }
+
+  wrap.innerHTML = `
+    <h3 style="margin-bottom: 12px; font-size:18px;">Gerenciar Vagas</h3>
+    <table class="admin-table">
+      <thead>
+        <tr><th>Título</th><th>Empresa</th><th>Local</th><th>Contrato</th><th>Status</th><th>Ações</th></tr>
+      </thead>
+      <tbody>
+        ${jobs.map(j => `<tr><td><strong>${esc(j.title)}</strong><br><small style="color:var(--muted)">${esc(j.area)}</small></td><td>${esc(j.company)}</td><td>${esc(j.location)}</td><td>${esc(j.contract)}</td><td><span class="status ${j.published===false?"off":""}">${j.published!==false?"Publicada":"Oculta"}</span></td><td><div class="admin-actions"><button class="btn btn-outline" onclick="toggleJobStatus(${j.id})">${j.published!==false?"Ocultar":"Publicar"}</button><button class="btn btn-outline" style="color:#b91c1c;border-color:#fca5a5" onclick="deleteJob(${j.id})">Excluir</button></div></td></tr>`).join("")}
+      </tbody>
+    </table>
+    ${candidaturasPorVagaHtml}
+  `;
+}
+
+function toggleJobStatus(id){jobs=jobs.map(j=>j.id===id?{...j,published:!j.published}:j);saveJobs();renderAdminTable();renderJobs();toast("Status atualizado.")}
+function deleteJob(id){if(!confirm("Deseja realmente excluir esta vaga?"))return;jobs=jobs.filter(j=>j.id===id);saveJobs();renderAdminTable();renderJobs();toast("Vaga excluída.")}
+function openJobForm(){openModal("Cadastrar nova vaga","Preencha os dados da oportunidade.",`<form id="jobForm"><div class="form-grid"><div class="field"><label>Título *</label><input id="jTitle" required></div><div class="field"><label>Empresa</label><input id="jCompany" value="Empresa parceira"></div><div class="field"><label>Localização</label><input id="jLoc" value="Campo Grande - MS"></div><div class="field"><label>Contrato</label><select id="jContract"><option>CLT</option><option>PJ</option><option>Freelancer</option><option>Estágio</option></select></div><div class="field"><label>Nível</label><select id="jLevel"><option>Auxiliar</option><option>Assistente</option><option>Analista</option><option>Júnior</option><option>Pleno</option><option>Sênior</option></select></div><div class="field"><label>Área</label><select id="jArea"><option>Administrativo</option><option>Marketing</option><option>Comercial</option><option>Recursos Humanos</option><option>Atendimento</option><option>Tecnologia</option><option>Saúde</option><option>Logística</option></select></div><div class="field"><label>Modalidade</label><select id="jMode"><option>Presencial</option><option>Remoto</option><option>Híbrido</option></select></div><div class="field full"><label>Descrição *</label><textarea id="jDesc" rows="3" required></textarea></div><div class="field full"><label>Requisitos (separados por vírgula)</label><input id="jReq" placeholder="Ex: Excel avançado, Boa comunicação"></div><div class="field full"><label>Benefícios</label><input id="jBen" value="A combinar"></div></div><div class="modal-actions"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" type="submit">Salvar vaga</button></div></form>`);$("jobForm").addEventListener("submit",e=>{e.preventDefault();const newJob={id:Date.now(),title:$("jTitle").value,company:$("jCompany").value,location:$("jLoc").value,contract:$("jContract").value,level:$("jLevel").value,area:$("jArea").value,mode:$("jMode").value,date:new Date().toLocaleDateString("pt-BR"),description:$("jDesc").value,requirements:$("jReq").value.split(",").map(s=>s.trim()).filter(Boolean),benefits:$("jBen").value,published:true};jobs.unshift(newJob);saveJobs();renderAdminTable();renderJobs();closeModal();toast("Vaga cadastrada com sucesso!")})}
+function openRecruiterWhatsApp(){const message="Olá, sou empresário, e preciso de um recrutador para me ajudar com o processo de RH e recrutamento para as seguintes vagas disponiveis em minha empresa:";const encoded=encodeURIComponent(message);const icon="https://i.imgur.com/3o5OtZX.png";openModal("Fale com nossa equipe","Escolha um contato de WhatsApp para divulgar sua oportunidade.",`<p style="font-size:14px;color:var(--muted);margin-bottom:16px">Você será redirecionado para o WhatsApp para conversar com nossos consultores:</p><div style="display:flex;flex-direction:column;gap:12px"><a class="btn btn-green" href="https://api.whatsapp.com/send?phone=5567981004098&text=${encoded}" target="_blank" rel="noopener"><img src="${icon}" alt="" style="width:18px;height:18px;object-fit:contain"> WhatsApp (67) 98100-4098</a><a class="btn btn-green" href="https://api.whatsapp.com/send?phone=5567981182650&text=${encoded}" target="_blank" rel="noopener"><img src="${icon}" alt="" style="width:18px;height:18px;object-fit:contain"> WhatsApp (67) 98118-2650</a></div><div class="modal-actions" style="margin-top:20px"><button class="btn btn-outline" onclick="closeModal()">Fechar</button></div>`)}
+
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();renderJobs();$("vagas").scrollIntoView({behavior:"smooth"})});
+["q","location","contract","area","mode","level"].forEach(id=>{const el=$(id);el.addEventListener(el.tagName==="INPUT"?"input":"change",renderJobs)});
+$("registerBtn").addEventListener("click",openEmBreve);
+$("sideRegister").addEventListener("click",openEmBreve);
+$("loginBtn").addEventListener("click",openLogin);
+$("logoutBtn").addEventListener("click",handleLogout);
+$("haveJobBtn").addEventListener("click",openRecruiterWhatsApp);
+$("newJobBtn").addEventListener("click",openJobForm);
+$("closeModal").addEventListener("click",closeModal);
+$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+renderJobs();
+</script>
+</body>
+</html>
