@@ -64,12 +64,44 @@ body.about-open{overflow:hidden}
 @media(max-width:620px){.about-overlay{padding:0}.about-shell{border-radius:0;border:0}.about-top{padding:11px 14px;gap:8px;flex-wrap:wrap}.about-brand img{width:35px;height:35px}.about-menu{order:3;width:100%;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.12)}.about-menu a{font-size:10px}.about-close{width:36px;height:36px;flex-basis:36px}.about-hero-inner,.about-layout,.about-bottom{width:calc(100% - 28px)}.about-hero h2{font-size:37px}.about-stats{gap:18px}.about-side{grid-template-columns:1fr}.about-popup-footer-inner{width:calc(100% - 28px);flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.about-scroll{scroll-behavior:auto}}
 
+
+/* EMPRESAS — POPUP INSTITUCIONAL EM TELA CHEIA */
+.emp-overlay{position:fixed;inset:0;z-index:101;display:none;padding:clamp(0px,2vw,22px);background:rgba(10,23,36,.8);backdrop-filter:blur(8px)}
+.emp-overlay.open{display:flex}.emp-shell{display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;border:1px solid rgba(185,154,98,.4);border-radius:20px;background:#f8f6f1;box-shadow:0 30px 100px rgba(0,0,0,.35)}
+.emp-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,34px);background:#142d46;color:#fff;border-bottom:2px solid #b99a62}
+.emp-brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:750}.emp-brand img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}.emp-brand small{display:block;color:#d7c39c;font-size:9px;letter-spacing:.16em}
+.emp-menu{display:flex;align-items:center;gap:clamp(9px,2vw,22px);flex-wrap:wrap}.emp-menu a{font-size:12px;font-weight:650;color:#f2eee6}.emp-menu a:hover{color:#e3c58d}
+.emp-close{width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:26px;line-height:1}
+.emp-scroll{overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+.emp-hero{position:relative;overflow:hidden;padding:clamp(42px,6vw,78px) 0;background:radial-gradient(ellipse at 88% 8%,rgba(185,154,98,.22),transparent 32%),linear-gradient(118deg,#10263c,#193751 60%,#23465b);color:#fff}
+.emp-hero:after{content:"";position:absolute;right:-90px;top:-220px;width:440px;height:440px;border:1px solid rgba(224,201,159,.22);border-radius:50%;box-shadow:0 0 0 36px rgba(224,201,159,.04),0 0 0 76px rgba(224,201,159,.025)}
+.emp-wrap{position:relative;z-index:1;width:min(1120px,calc(100% - 40px));margin:auto}
+.emp-eyebrow{margin-bottom:16px;color:#d8bd89;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.emp-hero h2{max-width:820px;margin:0 0 17px;font:500 clamp(36px,5vw,60px)/1.07 Georgia,serif;letter-spacing:-.04em}
+.emp-hero p{max-width:730px;color:rgba(255,255,255,.78);font-size:15px;line-height:1.85}
+.emp-stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:27px}.emp-stat{font-size:12px;color:#e8e3d8}.emp-stat strong{display:block;color:#fff;font:500 20px Georgia,serif}
+.emp-main{padding:clamp(24px,4vw,48px) 0 56px}.emp-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
+.emp-article,.emp-side-card{background:#fffefa;border:1px solid #e8e1d5;border-radius:17px;box-shadow:0 8px 26px rgba(20,39,58,.045)}
+.emp-article{padding:clamp(22px,4vw,40px)}.emp-article h3{margin:0 0 14px;color:#142d46;font:500 25px Georgia,serif}.emp-article h4{margin:23px 0 8px;color:#244b68;font-size:15px}
+.emp-article p{margin:0 0 15px;color:#536171;font-size:14px;line-height:1.9}
+.emp-highlight,.emp-pricing{margin:23px 0;padding:20px;border-radius:12px}.emp-highlight{border-left:4px solid #b99a62;background:#f3eee4}.emp-highlight h4{margin:0 0 7px;color:#785f35}.emp-highlight p{margin:0;color:#5f543f;font-size:13px}
+.emp-feature-list{display:grid;gap:12px;margin:19px 0}.emp-feature{padding:17px 18px;border:1px solid #e9e1d3;border-left:4px solid #b99a62;border-radius:11px;background:#fbf9f4}.emp-feature h4{margin:0 0 5px;color:#142d46;font-size:14px}.emp-feature p{margin:0;color:#5c6875;font-size:13px}
+.emp-pricing{border:1px solid #dfd1b6;background:linear-gradient(135deg,#f4efe5,#eee5d4)}.emp-pricing h4{margin:0 0 7px;color:#705832;font:500 19px Georgia,serif}.emp-pricing p{margin:0;color:#4f4b40;font-weight:700}
+.emp-contact{margin-top:26px;padding:clamp(22px,3vw,32px);border-radius:16px;background:linear-gradient(135deg,#142d46,#244b68);color:#fff;text-align:center}.emp-contact h4{margin:0 0 8px;color:#fff;font:500 23px Georgia,serif}.emp-contact p{margin-bottom:18px;color:rgba(255,255,255,.76);font-size:13px}
+.emp-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.emp-actions .btn{font-size:11px}.emp-actions .gold{background:#b99a62;color:#142d46}.emp-actions .light{background:#fff;color:#142d46}
+.emp-side-card{margin-bottom:14px;padding:21px}.emp-side-card h4{margin:0 0 8px;color:#142d46;font:500 18px Georgia,serif}.emp-side-card p{margin:0 0 14px;color:#687687;font-size:12px;line-height:1.7}.emp-side-card ul{display:grid;gap:11px;margin:0;padding:0;list-style:none;color:#536171;font-size:12px}.emp-side-card li:before{content:"✓";margin-right:9px;color:#9b7b45;font-weight:900}
+.emp-footer{padding:22px 0;background:#10263c;color:#e5dfd3;font-size:11px}.emp-footer-inner{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.emp-footer strong{color:#d8bd89}
+body.emp-open{overflow:hidden}
+@media(max-width:850px){.emp-layout{grid-template-columns:1fr}.emp-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.emp-side-card{margin:0}}
+@media(max-width:620px){.emp-overlay{padding:0}.emp-shell{border:0;border-radius:0}.emp-top{padding:11px 14px;gap:8px;flex-wrap:wrap}.emp-brand img{width:35px;height:35px}.emp-menu{order:3;width:100%;justify-content:space-between;gap:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.12)}.emp-menu a{font-size:10px}.emp-close{width:36px;height:36px;flex-basis:36px}.emp-wrap{width:calc(100% - 28px)}.emp-hero h2{font-size:38px}.emp-stats{gap:18px}.emp-side{grid-template-columns:1fr}.emp-footer-inner{width:calc(100% - 28px);flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.emp-scroll{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap nav">
 <a class="brand" href="#inicio"><img src="https://i.imgur.com/xu12NVa.png" alt="JL RH"><span>JL RH<small>RECRUTAMENTO & SELEÇÃO</small></span></a>
-<nav class="links" aria-label="Navegação"><a href="#inicio">Início</a><a href="#vagas">Vagas</a><a href="#sobre" data-open-about>Sobre</a><a href="#empresas">Empresas</a></nav>
+<nav class="links" aria-label="Navegação"><a href="#inicio">Início</a><a href="#vagas">Vagas</a><a href="#sobre" data-open-about>Sobre</a><a href="#empresas" data-open-enterprises>Empresas</a></nav>
 <div class="actions"><button class="btn outline" id="accountBtn">Entrar</button><button class="btn primary" id="profileBtn">Área do candidato</button></div>
 </div></header>
 <section class="hero" id="inicio"><div class="wrap hero-grid">
@@ -139,6 +171,58 @@ body.about-open{overflow:hidden}
  </div>
 </div>
 
+
+<div class="emp-overlay" id="empOverlay" aria-hidden="true">
+ <div class="emp-shell" role="dialog" aria-modal="true" aria-labelledby="empPopupTitle">
+  <header class="emp-top">
+   <a class="emp-brand" href="#empPopupInicio" aria-label="JL RH - início da área Empresas"><img src="https://i.imgur.com/xu12NVa.png" alt="Logo JL RH"><span>JL RH<small>RECRUTAMENTO & SELEÇÃO</small></span></a>
+   <nav class="emp-menu" aria-label="Navegação da área Empresas"><a href="#empPopupInicio">Visão geral</a><a href="#empSolucoes">Soluções</a><a href="#empPrazo">Prazos e agilidade</a><a href="#empProcesso">Processo seletivo</a><a href="#empValores">Condições</a><a href="#empContato">Contato</a></nav>
+   <button class="emp-close" id="empClose" type="button" aria-label="Fechar Empresas">×</button>
+  </header>
+  <div class="emp-scroll" id="empScroll">
+   <section class="emp-hero" id="empPopupInicio"><div class="emp-wrap">
+    <div class="emp-eyebrow">Soluções corporativas B2B</div>
+    <h2 id="empPopupTitle">O talento certo no tempo que sua empresa precisa.</h2>
+    <p>Agilidade, tecnologia própria e rigor metodológico para encontrar os melhores profissionais para o seu negócio.</p>
+    <div class="emp-stats"><div class="emp-stat"><strong>Prazo seguro</strong>30 a 60 dias*</div><div class="emp-stat"><strong>Atuação contínua</strong>Finais de semana e feriados</div><div class="emp-stat"><strong>Parceria</strong>B2B dedicada</div></div>
+   </div></section>
+   <main class="emp-main"><div class="emp-wrap emp-layout">
+    <article class="emp-article">
+     <section id="empSolucoes"><h3>Soluções em recrutamento e seleção</h3>
+      <p>Desenvolvemos um processo estruturado para eliminar gargalos em contratações, entregando assertividade e alinhamento cultural para o seu negócio.</p>
+     </section>
+     <section id="empPrazo"><h3>Prazo e agilidade no atendimento</h3>
+      <p>Nosso prazo de referência é de <strong>30 a 60 dias</strong>. Conforme o caso, podemos definir prazos menores ou maiores, considerando a complexidade e a urgência da vaga.</p>
+      <div class="emp-highlight"><h4>Agilidade máxima no atendimento</h4><p>Atuamos <strong>todos os dias</strong>, inclusive <strong>domingos e feriados</strong>, ampliando o tempo disponível para os recrutamentos. Quando necessário, realizamos entrevistas e agendamentos nesses dias para encaminhar candidatos o quanto antes, inclusive para o primeiro dia útil seguinte.</p></div>
+     </section>
+     <section id="empProcesso"><h3>Nosso sistema de recrutamento</h3>
+      <div class="emp-feature-list">
+       <div class="emp-feature"><h4>Atração digital</h4><p>Captação direcionada de candidatos na cidade através de plataforma própria e redes sociais.</p></div>
+       <div class="emp-feature"><h4>Triagem</h4><p>Análise curricular estratégica alinhada rigorosamente às competências exigidas pela contratante.</p></div>
+       <div class="emp-feature"><h4>Validação</h4><p>Entrevistas completas e aprofundadas via videochamada para avaliar perfil técnico e comportamental.</p></div>
+       <div class="emp-feature"><h4>Apresentação</h4><p>Encontro virtual com os melhores finalistas selecionados para a decisão final da empresa.</p></div>
+       <div class="emp-feature"><h4>Contratação</h4><p>Encaminhamento presencial do profissional pronto para admissão e integração imediata.</p></div>
+      </div>
+     </section>
+     <section id="empValores"><div class="emp-pricing"><h4>Condições especiais para novos parceiros</h4><p>VALORES A COMBINAR</p></div></section>
+     <section class="emp-contact" id="empContato"><h4>Pronto para acelerar suas contratações?</h4><p>Fale diretamente com nossa equipe corporativa através dos canais oficiais:</p>
+      <div class="emp-actions">
+       <a class="btn gold" href="https://api.whatsapp.com/send?phone=5567981004098&amp;text=Ol%C3%A1%2C%20sou%20empres%C3%A1rio%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp (67) 98100-4098</a>
+       <a class="btn gold" href="https://api.whatsapp.com/send?phone=5567981182650&amp;text=Ol%C3%A1%2C%20sou%20empres%C3%A1rio%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp (67) 98118-2650</a>
+       <a class="btn light" href="mailto:jlrecrutamentoeselecao@gmail.com?subject=Proposta%20B2B%20-%20JL%20RH">Enviar e-mail</a>
+      </div>
+     </section>
+    </article>
+    <aside class="emp-side">
+     <div class="emp-side-card"><h4>Está recrutando?</h4><p>Quer divulgar uma oportunidade no portal? Entre em contato com nossa equipe.</p><button class="btn primary" id="empHaveJob" type="button" style="width:100%">Tenho uma vaga</button></div>
+     <div class="emp-side-card"><h4>Conheça nossa história</h4><p>Saiba como nos especializamos em RH estratégico e tecnologia.</p><a class="btn outline" href="#sobre" data-emp-open-about style="width:100%">Sobre nós</a></div>
+     <div class="emp-side-card"><h4>Vantagens para parceiros</h4><ul><li>Redução de turnover e custo de seleção.</li><li>Atendimento diário, inclusive feriados.</li><li>Suporte B2B personalizado.</li></ul></div>
+    </aside>
+   </div></main>
+   <footer class="emp-footer"><div class="emp-wrap emp-footer-inner"><div><strong>JL RH — Recrutamento & Seleção</strong><br>Oportunidades para sua carreira e empresas.</div><div>© <span id="empYear"></span> JL RH. Todos os direitos reservados.</div><a href="#empPopupInicio">Voltar ao início ↑</a></div></footer>
+  </div>
+ </div>
+</div>
 <aside class="admin-drawer" id="adminDrawer"><button class="close" type="button" onclick="document.getElementById('adminDrawer').classList.remove('open')">×</button><strong>JL RH · Administração</strong><button onclick="document.getElementById('adminPanel').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Visão geral</button><button onclick="document.getElementById('jobsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Oportunidades</button><button onclick="document.getElementById('appsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Candidaturas</button><button onclick="document.getElementById('candidatesAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Cadastros</button><button onclick="document.getElementById('adminLogout').click()">Sair</button></aside><div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Acessar</h2><p id="modalSubtitle"></p></div><button class="close" id="modalClose" aria-label="Fechar">×</button></div><div class="modal-body" id="modalBody"></div></div></div><div class="toast" id="toast" role="status"></div>
 <script>
 const SUPABASE_URL="https://fcuotrlpvvvktmmsknue.supabase.co";
@@ -191,6 +275,17 @@ $("aboutClose").addEventListener("click",closeAbout);
 $("aboutOverlay").addEventListener("click",e=>{if(e.target===$("aboutOverlay"))closeAbout()});
 $("aboutScroll").addEventListener("click",e=>{const link=e.target.closest("a");if(!link)return;if(link.hasAttribute("data-about-go-vagas")){e.preventDefault();closeAbout();$("vagas").scrollIntoView({behavior:"smooth"})}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("aboutOverlay").classList.contains("open"))closeAbout()});
+
+
+/* Área Empresas: popup público em tela cheia, independente da autenticação. */
+function openEnterprises(){const el=$("empOverlay");if(!el)return;el.classList.add("open");el.setAttribute("aria-hidden","false");document.body.classList.add("emp-open");$("empYear").textContent=new Date().getFullYear();$("empClose").focus()}
+function closeEnterprises(){const el=$("empOverlay");if(!el)return;el.classList.remove("open");el.setAttribute("aria-hidden","true");document.body.classList.remove("emp-open")}
+document.querySelectorAll("[data-open-enterprises]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openEnterprises()}));
+$("empClose").addEventListener("click",closeEnterprises);
+$("empOverlay").addEventListener("click",e=>{if(e.target===$("empOverlay"))closeEnterprises()});
+$("empScroll").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;if(a.hasAttribute("data-emp-open-about")){e.preventDefault();closeEnterprises();openAbout()}});
+$("empHaveJob").addEventListener("click",()=>openModal("Fale com nossa equipe","Escolha um contato de WhatsApp para conversar com nossos consultores.",'<div style="display:flex;flex-direction:column;gap:12px"><a class="btn primary" href="https://api.whatsapp.com/send?phone=5567981004098&text=Ol%C3%A1%2C%20sou%20empres%C3%A1rio%20e%20preciso%20de%20ajuda%20com%20o%20processo%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp (67) 98100-4098</a><a class="btn primary" href="https://api.whatsapp.com/send?phone=5567981182650&text=Ol%C3%A1%2C%20sou%20empres%C3%A1rio%20e%20preciso%20de%20ajuda%20com%20o%20processo%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp (67) 98118-2650</a></div>'));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("empOverlay").classList.contains("open"))closeEnterprises()});
 
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();renderJobs();$("vagas").scrollIntoView({behavior:"smooth"})});["q","city","state","areaFilter","contractFilter","modeFilter"].forEach(id=>$(id).addEventListener(["state","areaFilter","contractFilter","modeFilter"].includes(id)?"change":"input",renderJobs));
 $("accountBtn").addEventListener("click",accountAction);$("profileBtn").addEventListener("click",openProfile);$("heroProfile").addEventListener("click",openProfile);$("adminLogout").addEventListener("click",logout);$("newJob").addEventListener("click",()=>openJobEditor(null));$("modalClose").addEventListener("click",closeModal);$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});$("year").textContent=new Date().getFullYear();
