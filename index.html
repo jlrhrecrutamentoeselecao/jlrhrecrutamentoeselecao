@@ -353,23 +353,36 @@ function closeModal(){$("modalBg").classList.remove("open");document.body.style.
 function btnAction(label,fn,cls="outline"){return '<button class="btn '+cls+'" type="button" onclick="'+fn+'">'+label+'</button>'}
 let jobsLoadRequest=0;
 async function loadJobs(){
- const request=++jobsLoadRequest,controller=new AbortController();
- const listEl=$("jobList"),countEl=$("resultCount");
- listEl.innerHTML='<div class="empty">Carregando oportunidades…</div>';countEl.textContent="";
+ const request=++jobsLoadRequest,listEl=$("jobList"),countEl=$("resultCount");
+ if(!listEl||!countEl)return;
+ listEl.innerHTML='<div class="empty">Buscando oportunidades publicadas…</div>';
+ countEl.textContent="Carregando vagas…";
  let timer;
- const timeoutPromise=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error("A consulta de oportunidades excedeu o tempo limite."))},12000)});
  try{
-  const query=db.from("jobs").select("*").eq("status","published").order("published_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false}).abortSignal(controller.signal);
-  const result=await Promise.race([query,timeoutPromise]);
+  // Consulta simples e compatível, sem sinal de cancelamento no cliente.
+  const query=db.from("jobs").select("*").eq("status","published").order("created_at",{ascending:false});
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Tempo limite ao consultar oportunidades.")),15000)});
+  let result=await Promise.race([query,timeout]);
   if(request!==jobsLoadRequest)return;
   if(result.error)throw result.error;
-  jobs=result.data||[];
-  fillJobFilters();renderJobs();
+  let rows=Array.isArray(result.data)?result.data:[];
+  if(!rows.length){
+   const fallback=await Promise.race([
+    db.from("jobs").select("*").not("published_at","is","null").order("published_at",{ascending:false}),
+    timeout
+   ]);
+   if(request!==jobsLoadRequest)return;
+   if(fallback.error)throw fallback.error;
+   rows=(Array.isArray(fallback.data)?fallback.data:[]).filter(row=>row.status==="published");
+  }
+  jobs=rows;
+  fillJobFilters();
+  renderJobs();
  }catch(error){
   if(request!==jobsLoadRequest)return;
   console.error("Falha ao carregar oportunidades:",error);
-  countEl.textContent="";
-  listEl.innerHTML='<div class="empty"><strong>Não foi possível concluir o carregamento das oportunidades.</strong><br>O servidor demorou para responder ou houve uma falha de conexão.<br><button class="btn primary" type="button" onclick="loadJobs()" style="margin-top:14px">Tentar novamente</button></div>';
+  countEl.textContent="Não foi possível carregar as vagas";
+  listEl.innerHTML='<div class="empty"><strong>Não foi possível carregar as oportunidades agora.</strong><br>Verifique sua conexão e tente novamente.<br><button class="btn primary" type="button" onclick="loadJobs()" style="margin-top:14px">Tentar novamente</button></div>';
  }finally{clearTimeout(timer)}
 }
 function filtered(){const q=norm($("q").value),city=norm($("city").value),state=norm($("state").value),area=norm($("areaFilter").value),contract=norm($("contractFilter").value),mode=norm($("modeFilter").value);return jobs.filter(j=>{const text=norm([j.title,j.company,j.area,j.description,j.level].join(" "));return(!q||text.includes(q))&&(!city||norm(j.city).includes(city))&&(!state||norm(j.state)===state)&&(!area||norm(j.area)===area)&&(!contract||norm(j.contract)===contract)&&(!mode||norm(j.mode)===mode)})}
