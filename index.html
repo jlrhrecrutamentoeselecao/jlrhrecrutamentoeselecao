@@ -31,12 +31,45 @@ html{scroll-padding-top:92px}body{background:var(--wash);color:var(--ink);font-s
 @media(max-width:850px){.hero{padding:68px 0 64px}.hero-grid{gap:32px}.about-grid{gap:30px}}@media(max-width:600px){.nav{min-height:70px}.links{gap:12px}.hero{padding:55px 0 62px}.hero h1{font-size:43px}.hero-note{padding:24px}.search{margin-top:-42px}.section{padding:48px 0}.section-head h2{font-size:30px}.job{padding:20px}.about h2{font-size:32px}.about-panel{padding:25px}.footer{padding:27px 0}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .job-editor{gap:16px}.job-editor-section{border:1px solid #e9e3d8;border-radius:15px;padding:17px;background:#fffefa}.job-editor-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:15px}.job-editor-heading>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:50%;background:#f1eadc;color:#765f38;font-size:11px;font-weight:800}.job-editor-heading h3{margin:0;font:500 18px Georgia,serif;color:var(--blue)}.job-editor-heading p{margin:3px 0 0;color:var(--muted);font-size:11px}.job-detail{padding:0 0 15px;margin:0 0 15px;border-bottom:1px solid var(--line)}.job-detail h3{margin:0 0 6px;font:500 18px Georgia,serif;color:var(--blue)}.job-detail p{margin:0;color:#536171;font-size:13px;line-height:1.8;overflow-wrap:anywhere}.job-editor .field textarea{resize:vertical}
+
+/* SOBRE — EXPERIÊNCIA INSTITUCIONAL EM TELA CHEIA */
+.about-overlay{position:fixed;inset:0;z-index:100;background:rgba(10,23,36,.78);backdrop-filter:blur(8px);display:none;padding:clamp(0px,2vw,22px)}
+.about-overlay.open{display:flex}
+.about-shell{width:100%;height:100%;max-height:100%;overflow:hidden;background:#f8f6f1;border:1px solid rgba(185,154,98,.38);border-radius:20px;box-shadow:0 30px 100px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.about-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,34px);background:#142d46;color:#fff;border-bottom:2px solid #b99a62}
+.about-brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.03em}.about-brand img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}.about-brand small{display:block;color:#d7c39c;font-size:9px;letter-spacing:.16em}
+.about-menu{display:flex;gap:clamp(10px,2vw,24px);align-items:center;flex-wrap:wrap}.about-menu a{font-size:12px;color:#f2eee6;font-weight:650}.about-menu a:hover{color:#e3c58d}
+.about-close{width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:26px;line-height:1}
+.about-scroll{overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+.about-hero{position:relative;overflow:hidden;padding:clamp(38px,6vw,76px) 0;background:radial-gradient(ellipse at 88% 8%,rgba(185,154,98,.22),transparent 32%),linear-gradient(118deg,#10263c,#193751 60%,#23465b);color:#fff}
+.about-hero:after{content:"";position:absolute;right:-90px;top:-220px;width:440px;height:440px;border:1px solid rgba(224,201,159,.22);border-radius:50%;box-shadow:0 0 0 36px rgba(224,201,159,.04),0 0 0 76px rgba(224,201,159,.025)}
+.about-hero-inner,.about-layout,.about-bottom{width:min(1120px,calc(100% - 40px));margin:auto;position:relative;z-index:1}
+.about-eyebrow{color:#d8bd89;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;margin-bottom:16px}
+.about-hero h2{font:500 clamp(34px,5vw,58px)/1.08 Georgia,serif;letter-spacing:-.04em;max-width:800px;margin:0 0 16px}
+.about-hero p{max-width:720px;color:rgba(255,255,255,.78);font-size:15px;line-height:1.85}
+.about-stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:27px}.about-stat{font-size:12px;color:#e8e3d8}.about-stat strong{display:block;color:#fff;font:500 20px Georgia,serif}
+.about-main{padding:clamp(24px,4vw,48px) 0 56px}.about-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
+.about-article,.about-side-card{background:#fffefa;border:1px solid #e8e1d5;border-radius:17px;box-shadow:0 8px 26px rgba(20,39,58,.045)}
+.about-article{padding:clamp(22px,4vw,40px)}.about-article h3{font:500 25px Georgia,serif;color:#142d46;margin:0 0 15px}
+.about-article h4{font:600 15px Inter,system-ui,sans-serif;color:#244b68;margin:25px 0 9px}
+.about-article p{font-size:14px;line-height:1.9;color:#536171;margin:0 0 15px}.about-founder{background:#f2eee6;border-left:4px solid #b99a62;border-radius:10px;padding:20px;margin:22px 0}
+.about-founder h4{margin:0 0 7px;color:#142d46}.about-founder p{margin:0;color:#46586a;font-size:13px}
+.about-contact{margin-top:28px;padding:clamp(22px,3vw,32px);border-radius:16px;background:linear-gradient(135deg,#142d46,#244b68);color:#fff;text-align:center}
+.about-contact h4{font:500 23px Georgia,serif;color:#fff;margin:0 0 8px}.about-contact p{color:rgba(255,255,255,.76);font-size:13px;margin-bottom:18px}
+.about-contact-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.about-contact .btn{font-size:11px}.about-contact .btn.gold{background:#b99a62;color:#142d46}.about-contact .btn.light{background:#fff;color:#142d46}
+.about-side-card{padding:21px;margin-bottom:14px}.about-side-card h4{font:500 18px Georgia,serif;color:#142d46;margin:0 0 8px}.about-side-card p{font-size:12px;line-height:1.7;color:#687687;margin:0 0 14px}.about-side-card ul{list-style:none;padding:0;margin:0;display:grid;gap:11px;color:#536171;font-size:12px}.about-side-card li:before{content:"✓";color:#9b7b45;font-weight:900;margin-right:9px}
+.about-popup-footer{background:#10263c;color:#e5dfd3;padding:22px 0;font-size:11px}.about-popup-footer-inner{width:min(1120px,calc(100% - 40px));margin:auto;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.about-popup-footer strong{color:#d8bd89}
+body.about-open{overflow:hidden}
+@media(max-width:850px){.about-layout{grid-template-columns:1fr}.about-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.about-side-card{margin:0}}
+@media(max-width:620px){.about-overlay{padding:0}.about-shell{border-radius:0;border:0}.about-top{padding:11px 14px;gap:8px;flex-wrap:wrap}.about-brand img{width:35px;height:35px}.about-menu{order:3;width:100%;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.12)}.about-menu a{font-size:10px}.about-close{width:36px;height:36px;flex-basis:36px}.about-hero-inner,.about-layout,.about-bottom{width:calc(100% - 28px)}.about-hero h2{font-size:37px}.about-stats{gap:18px}.about-side{grid-template-columns:1fr}.about-popup-footer-inner{width:calc(100% - 28px);flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.about-scroll{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap nav">
 <a class="brand" href="#inicio"><img src="https://i.imgur.com/xu12NVa.png" alt="JL RH"><span>JL RH<small>RECRUTAMENTO & SELEÇÃO</small></span></a>
-<nav class="links" aria-label="Navegação"><a href="#inicio">Início</a><a href="#vagas">Vagas</a><a href="#sobre">Sobre</a><a href="#empresas">Empresas</a></nav>
+<nav class="links" aria-label="Navegação"><a href="#inicio">Início</a><a href="#vagas">Vagas</a><a href="#sobre" data-open-about>Sobre</a><a href="#empresas">Empresas</a></nav>
 <div class="actions"><button class="btn outline" id="accountBtn">Entrar</button><button class="btn primary" id="profileBtn">Área do candidato</button></div>
 </div></header>
 <section class="hero" id="inicio"><div class="wrap hero-grid">
@@ -57,6 +90,55 @@ html{scroll-padding-top:92px}body{background:var(--wash);color:var(--ink);font-s
 <div class="admin-card"><h3>Conteúdo da página inicial</h3><p class="hint">Edite os textos principais sem alterar o código do site.</p><form id="contentForm" class="form-grid" style="margin-top:14px"><div class="field full"><label>Título principal</label><input id="contentHeroTitle" maxlength="140"></div><div class="field full"><label>Subtítulo principal</label><textarea id="contentHeroSubtitle" rows="2"></textarea></div><div class="field full"><label>Texto sobre a JL RH</label><textarea id="contentAbout" rows="3"></textarea></div><div class="field full"><label>Título da área para empresas</label><input id="contentEmployerTitle"></div><div class="field full"><label>Texto da área para empresas</label><textarea id="contentEmployerText" rows="2"></textarea></div><div class="field full"><label>Frase do rodapé</label><input id="contentFooter"></div><div class="full"><button class="btn primary" type="submit">Salvar conteúdo</button></div></form></div>
 </section>
 <footer class="footer"><div class="wrap footer-inner"><div><strong>JL RH — Recrutamento & Seleção</strong><br><span id="footerTagline">Conectando talentos a oportunidades.</span></div><div>© <span id="year"></span> JL RH. Todos os direitos reservados.</div><div><a href="#inicio">Voltar ao início ↑</a></div></div></footer>
+
+<div class="about-overlay" id="aboutOverlay" aria-hidden="true">
+ <div class="about-shell" role="dialog" aria-modal="true" aria-labelledby="aboutPopupTitle">
+  <header class="about-top">
+   <a class="about-brand" href="#aboutPopupInicio" aria-label="JL RH - início do conteúdo Sobre"><img src="https://i.imgur.com/xu12NVa.png" alt="Logo JL RH"><span>JL RH<small>RECRUTAMENTO & SELEÇÃO</small></span></a>
+   <nav class="about-menu" aria-label="Navegação da área Sobre"><a href="#aboutPopupInicio">Visão geral</a><a href="#aboutHistoria">Nossa história</a><a href="#aboutLideranca">Liderança</a><a href="#aboutEstrutura">Estrutura</a><a href="#aboutContato">Contato</a></nav>
+   <button class="about-close" id="aboutClose" type="button" aria-label="Fechar Sobre">×</button>
+  </header>
+  <div class="about-scroll" id="aboutScroll">
+   <section class="about-hero" id="aboutPopupInicio"><div class="about-hero-inner">
+    <div class="about-eyebrow">Nossa história e excelência</div>
+    <h2 id="aboutPopupTitle">Conheça a trajetória e o propósito por trás da JL RH.</h2>
+    <p>Inovação, rigor técnico e tecnologia para conectar empresas aos profissionais certos, com agilidade, estratégia e atendimento humanizado.</p>
+    <div class="about-stats"><div class="about-stat"><strong>RH estratégico</strong>Especialização em pessoas</div><div class="about-stat"><strong>B2B & B2C</strong>Foco em resultados</div><div class="about-stat"><strong>Tecnologia</strong>Processos e agilidade</div></div>
+   </div></section>
+   <main class="about-main"><div class="about-layout">
+    <article class="about-article">
+     <section id="aboutHistoria"><h3>Nossa história e evolução</h3>
+      <p>Nossa história começou em 2025 com muito empenho através da criação da <strong>AJ Agência de Marketing Digital</strong>, estruturada para oferecer serviços de excelência em branding, estratégias digitais e posicionamento de mercado. Essa agência foi o pilar fundamental de nosso início, o momento em que tivemos de desenvolver estratégias avançadas para as nossas próprias contratações e captação de talentos.</p>
+      <p>Foi exatamente nesse desafio diário que encontramos a nossa maior dificuldade — e também a resposta para o mercado. Diante da escassez de processos eficientes, decidimos nos especializar profundamente. Foi assim que nos preparamos, estudamos e evoluímos.</p>
+      <p>Com o sucesso consolidado em nossa agência de marketing digital, expandimos nossa visão e construímos um <strong>RH extremamente estratégico</strong>. A partir dessa experiência prática e bem-sucedida, migramos também para a área de Recrutamento e Seleção, criando soluções para empresas de todos os portes.</p>
+     </section>
+     <section id="aboutLideranca"><h3>Liderança e base técnica sólida</h3>
+      <div class="about-founder"><h4>Fundador: Johnn Lucas</h4><p>Graduado em Tecnologia da Informação pela UFMS, com MBA Executivo em Gestão Comercial – Marketing e Vendas (UNIMINAS) e MBA em Gestão de Pessoas e Recursos Humanos (UNIMINAS). Unindo tecnologia, visão de negócios e gestão humana, estruturou processos eficientes para o mercado corporativo.</p></div>
+      <p>Sob essa liderança estratégica, desenvolvemos metodologias de captação B2B e B2C, consolidando nossa marca com foco em qualidade, agilidade nos processos seletivos e condições competitivas para nossos parceiros e empresas contratantes.</p>
+     </section>
+     <section id="aboutEstrutura"><h3>Estrutura própria e inovação</h3>
+      <p>Contamos com tecnologia, infraestrutura própria e sistemas integrados em nuvem para otimizar cada etapa do processo seletivo. Estamos preparados para ajudar você e sua empresa a encontrar o profissional adequado de forma ágil, segura e assertiva.</p>
+     </section>
+     <section class="about-contact" id="aboutContato"><h4>Precisa de um recrutamento estratégico para sua empresa?</h4>
+      <p>Fale diretamente com nossa equipe através dos canais oficiais:</p>
+      <div class="about-contact-actions">
+       <a class="btn gold" href="https://api.whatsapp.com/send?phone=5567981004098&amp;text=Ol%C3%A1%2C%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp (67) 98100-4098</a>
+       <a class="btn gold" href="https://api.whatsapp.com/send?phone=5567981182650&amp;text=Ol%C3%A1%2C%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp (67) 98118-2650</a>
+       <a class="btn light" href="mailto:johnnlrs742@gmail.com?subject=Contato%20via%20JL%20RH">Enviar e-mail</a>
+      </div>
+     </section>
+    </article>
+    <aside class="about-side">
+     <div class="about-side-card"><h4>Seu próximo capítulo profissional</h4><p>Explore as oportunidades abertas e envie suas informações diretamente pelo portal.</p><a class="btn primary" href="#vagas" data-about-go-vagas style="width:100%">Ver vagas abertas</a></div>
+     <div class="about-side-card"><h4>Está recrutando?</h4><p>Quer divulgar uma oportunidade ou contratar nossa consultoria de RH? Fale conosco.</p><a class="btn primary" href="https://api.whatsapp.com/send?phone=5567981004098&amp;text=Ol%C3%A1%2C%20tenho%20uma%20vaga%20para%20divulgar." target="_blank" rel="noopener" style="width:100%">Tenho uma vaga</a></div>
+     <div class="about-side-card"><h4>Como trabalhamos</h4><ul><li>Processos seletivos ágeis e tecnológicos.</li><li>Alinhamento cultural e técnico rigoroso.</li><li>Suporte completo B2B para sua empresa.</li></ul></div>
+    </aside>
+   </div></main>
+   <footer class="about-popup-footer"><div class="about-popup-footer-inner"><div><strong>JL RH — Recrutamento & Seleção</strong><br>Conectando talentos a oportunidades.</div><div>© <span id="aboutPopupYear"></span> JL RH. Todos os direitos reservados.</div><a href="#aboutPopupInicio">Voltar ao início ↑</a></div></footer>
+  </div>
+ </div>
+</div>
+
 <aside class="admin-drawer" id="adminDrawer"><button class="close" type="button" onclick="document.getElementById('adminDrawer').classList.remove('open')">×</button><strong>JL RH · Administração</strong><button onclick="document.getElementById('adminPanel').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Visão geral</button><button onclick="document.getElementById('jobsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Oportunidades</button><button onclick="document.getElementById('appsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Candidaturas</button><button onclick="document.getElementById('candidatesAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Cadastros</button><button onclick="document.getElementById('adminLogout').click()">Sair</button></aside><div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Acessar</h2><p id="modalSubtitle"></p></div><button class="close" id="modalClose" aria-label="Fechar">×</button></div><div class="modal-body" id="modalBody"></div></div></div><div class="toast" id="toast" role="status"></div>
 <script>
 const SUPABASE_URL="https://fcuotrlpvvvktmmsknue.supabase.co";
@@ -100,6 +182,16 @@ async function toggleJob(id){const j=adminJobs.find(x=>x.id===id);const {error}=
 async function updateApplication(id,status){const {error}=await db.from("applications").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error){toast(error.message);return}toast("Candidatura atualizada.")}
 $("contentForm").addEventListener("submit",async e=>{e.preventDefault();const rows=[["hero_title",$("contentHeroTitle").value],["hero_subtitle",$("contentHeroSubtitle").value],["about_text",$("contentAbout").value],["employer_title",$("contentEmployerTitle").value],["employer_text",$("contentEmployerText").value],["footer_tagline",$("contentFooter").value]];for(const [key,body] of rows){const {error}=await db.from("site_content").upsert({content_key:key,title:key,body},{onConflict:"content_key"});if(error){toast(error.message);return}}await loadContent();toast("Conteúdo atualizado.")});
 async function loadContent(){const {data}=await db.from("site_content").select("content_key,body").in("content_key",["hero_title","hero_subtitle","about_text","employer_title","employer_text","footer_tagline"]);for(const x of data||[]){if(x.content_key==="hero_title")$("heroTitle").textContent=x.body;if(x.content_key==="hero_subtitle")$("heroSubtitle").textContent=x.body;if(x.content_key==="about_text")$("aboutText").textContent=x.body;if(x.content_key==="employer_title")$("employerTitle").textContent=x.body;if(x.content_key==="employer_text")$("employerText").textContent=x.body;if(x.content_key==="footer_tagline")$("footerTagline").textContent=x.body}}
+
+// A área Sobre abre em popup de tela cheia para visitantes e usuários autenticados.
+function openAbout(){const el=$("aboutOverlay");if(!el)return;el.classList.add("open");el.setAttribute("aria-hidden","false");document.body.classList.add("about-open");$("aboutPopupYear").textContent=new Date().getFullYear();$("aboutClose").focus()}
+function closeAbout(){const el=$("aboutOverlay");if(!el)return;el.classList.remove("open");el.setAttribute("aria-hidden","true");document.body.classList.remove("about-open")}
+document.querySelectorAll("[data-open-about]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openAbout()}));
+$("aboutClose").addEventListener("click",closeAbout);
+$("aboutOverlay").addEventListener("click",e=>{if(e.target===$("aboutOverlay"))closeAbout()});
+$("aboutScroll").addEventListener("click",e=>{const link=e.target.closest("a");if(!link)return;if(link.hasAttribute("data-about-go-vagas")){e.preventDefault();closeAbout();$("vagas").scrollIntoView({behavior:"smooth"})}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("aboutOverlay").classList.contains("open"))closeAbout()});
+
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();renderJobs();$("vagas").scrollIntoView({behavior:"smooth"})});["q","city","state","areaFilter","contractFilter","modeFilter"].forEach(id=>$(id).addEventListener(["state","areaFilter","contractFilter","modeFilter"].includes(id)?"change":"input",renderJobs));
 $("accountBtn").addEventListener("click",accountAction);$("profileBtn").addEventListener("click",openProfile);$("heroProfile").addEventListener("click",openProfile);$("adminLogout").addEventListener("click",logout);$("newJob").addEventListener("click",()=>openJobEditor(null));$("modalClose").addEventListener("click",closeModal);$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});$("year").textContent=new Date().getFullYear();
 (async()=>{const [contentResult,jobsResult,sessionResult]=await Promise.allSettled([loadContent(),loadJobs(),db.auth.getSession()]);if(sessionResult.status==="fulfilled"&&sessionResult.value.data.session){await afterAuth()}else{updateAccountUI()}if(contentResult.status==="rejected")console.error("Falha ao carregar conteúdo institucional:",contentResult.reason);if(jobsResult.status==="rejected")console.error("Falha ao carregar oportunidades:",jobsResult.reason)})();
