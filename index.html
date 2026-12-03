@@ -604,4 +604,39 @@ $("searchForm").addEventListener("submit",e=>{e.preventDefault();renderJobs();$(
 $("accountBtn").addEventListener("click",accountAction);$("profileBtn").addEventListener("click",()=>{if(isCompany)accountAction();else openProfile()});$("empQuestionnaireTop").addEventListener("click",()=>{closeEnterprises();openQuestionnaire()});$("empQuestionnaireShare").addEventListener("click",shareQuestionnaireLink);$("empQuestionnaireBottom").addEventListener("click",()=>{closeEnterprises();openQuestionnaire()});$("questionnaireClose").addEventListener("click",closeQuestionnaire);$("qcoAccountBtn").addEventListener("click",()=>openCompanyAccess("login"));$("questionnaireOverlay").addEventListener("click",e=>{if(e.target===$("questionnaireOverlay"))closeQuestionnaire()});$("qcoAboutBtn").addEventListener("click",()=>{closeQuestionnaire();openAbout()});$("qcoCompanySignup").addEventListener("click",openCompanySignup);$("qcoCompanyLogin").addEventListener("click",()=>{closeQuestionnaire();authModal("login")});$("applicationsBtn").addEventListener("click",myApplications);$("logoutBtn").addEventListener("click",logout);$("heroProfile").addEventListener("click",openProfile);$("adminLogout").addEventListener("click",logout);$("newJob").addEventListener("click",()=>openJobEditor(null));$("modalClose").addEventListener("click",closeModal);$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});$("year").textContent=new Date().getFullYear();
 (async()=>{const [contentResult,jobsResult,sessionResult]=await Promise.allSettled([loadContent(),loadJobs(),db.auth.getSession()]);if(sessionResult.status==="fulfilled"&&sessionResult.value.data.session){await afterAuth()}else{updateAccountUI()}if(contentResult.status==="rejected")console.error("Falha ao carregar conteúdo institucional:",contentResult.reason);if(jobsResult.status==="rejected")console.error("Falha ao carregar oportunidades:",jobsResult.reason);openQuestionnaireFromSharedLink()})();
 </script>
+<script>
+// Recuperação independente: garante que a listagem pública inicie mesmo se
+// alguma rotina de interface anterior interromper o bootstrap principal.
+(()=> {
+ const start=()=>{
+  const count=document.getElementById("resultCount");
+  const list=document.getElementById("jobList");
+  if(!count||!list)return;
+  const pending=count.textContent.includes("Carregando vagas") &&
+   (list.textContent.includes("Carregando oportunidades") || list.textContent.includes("Buscando oportunidades"));
+  if(pending && typeof window.loadJobs==="function"){
+   try{window.loadJobs()}catch(error){
+    console.error("Falha ao iniciar a listagem pública:",error);
+    count.textContent="Não foi possível iniciar as vagas";
+    list.innerHTML='<div class="empty">O carregamento foi interrompido. <button class="btn primary" type="button" onclick="loadJobs()">Tentar novamente</button></div>';
+   }
+  }
+ };
+ window.addEventListener("error",event=>{
+  console.error("Erro de inicialização da plataforma:",event.error||event.message);
+ });
+ window.addEventListener("unhandledrejection",event=>{
+  console.error("Falha assíncrona na inicialização:",event.reason);
+ });
+ setTimeout(start,1200);
+ setTimeout(()=>{
+  const count=document.getElementById("resultCount");
+  const list=document.getElementById("jobList");
+  if(count&&list&&count.textContent.includes("Carregando vagas")){
+   count.textContent="Carregamento interrompido";
+   list.innerHTML='<div class="empty"><strong>Não foi possível iniciar a lista de oportunidades.</strong><br>Atualize a página ou tente novamente.<br><button class="btn primary" type="button" onclick="loadJobs()">Tentar novamente</button></div>';
+  }
+ },20000);
+})();
+</script>
 </body></html>
