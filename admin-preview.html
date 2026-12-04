@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview | Administração direta JL RH</title>
+<link rel="icon" href="https://i.imgur.com/xu12NVa.png">
+<style>
+:root{--navy:#142d46;--gold:#c7a65b;--ink:#263544;--muted:#718092;--line:#e5eaf0;--bg:#f4f6f8;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px max(20px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:46px;height:46px;object-fit:contain}.brand strong{display:block;color:var(--navy);letter-spacing:.08em}.brand small{color:var(--muted);font-size:10px;letter-spacing:.12em}
+.pill{background:#e8f5ef;color:#14764f;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:700}
+main{max-width:1080px;margin:28px auto;padding:0 20px}
+.notice{background:#fff8e8;border:1px solid #f0dfb6;border-radius:14px;padding:13px 16px;margin-bottom:22px;color:#745a20;font-size:13px}
+.hero{background:linear-gradient(120deg,#10263e,#1c4566);border-radius:22px;padding:36px;color:white;position:relative;overflow:hidden;box-shadow:0 14px 34px #10263e20}
+.hero h1{font-size:clamp(27px,4vw,42px);line-height:1.12;max-width:650px;margin:18px 0 12px}.hero p{max-width:600px;color:#e1e8ef;margin:0 0 22px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:#e1c783;font-weight:800}
+section{margin-top:28px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-head h2{margin:0;color:var(--navy);font-size:23px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.job{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #132d4610}
+.job h3{margin:0;color:var(--navy);font-size:18px}.job p{margin:7px 0;color:var(--muted);font-size:13px}
+.meta{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tag{background:#f0f3f6;border-radius:20px;padding:5px 9px;font-size:11px;color:#536273}
+.tools{display:flex;flex-wrap:wrap;gap:7px;border-top:1px solid var(--line);padding-top:12px;margin-top:13px}
+button{font:inherit;cursor:pointer;border:1px solid #d7dfe7;background:white;color:var(--navy);padding:8px 11px;border-radius:9px;font-size:12px;font-weight:700}
+button:hover{border-color:var(--gold);background:#fffaf0}.primary{background:var(--gold);border-color:var(--gold);color:#172b3e}.edit{background:#eef3f8}
+.social{display:flex;gap:12px;align-items:center}.social a{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;color:#fff;text-decoration:none;font-size:22px;font-weight:800;box-shadow:0 4px 12px #142d4620}.ig{background:#d94378}.fb{background:#1877f2}
+.inline-edit{outline:2px dashed #d0ad58;outline-offset:5px;border-radius:4px;cursor:pointer}.edit-hint{font-size:11px;color:#e4ca87;margin-top:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17344f;color:#fff;padding:11px 17px;border-radius:30px;box-shadow:0 8px 30px #0003;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+dialog{border:0;border-radius:18px;width:min(480px,calc(100% - 28px));padding:0;box-shadow:0 25px 80px #0004}dialog::backdrop{background:#0c1d2dcc}.modal{padding:22px}.modal h2{margin:0 0 16px;color:var(--navy)}label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}input,textarea{width:100%;padding:11px;border:1px solid #d9e0e8;border-radius:9px;font:inherit}textarea{min-height:90px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+footer{margin-top:40px;background:var(--navy);color:white;padding:26px max(20px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}footer small{color:#d1dae4}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:26px 22px}header{padding:12px 16px}main{margin-top:18px;padding:0 14px}.section-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="https://i.imgur.com/xu12NVa.png" alt="JL RH"><div><strong>JL RH</strong><small>RECRUTAMENTO E SELEÇÃO</small></div></div><span class="pill">● MODO DE PREVIEW</span></header>
+<main>
+<div class="notice"><strong>Ambiente de demonstração:</strong> teste os controles de edição, destaque, visibilidade e ordenação. As alterações ficam somente nesta demonstração e não modificam vagas reais nem o banco de dados.</div>
+<div class="hero">
+ <div class="eyebrow">TALENTOS & OPORTUNIDADES</div>
+ <h1 id="heroTitle">Conectamos talentos a oportunidades.</h1>
+ <p id="heroText">Recrutamento e seleção ágil, estratégico e humanizado. O talento certo para sua empresa, a oportunidade certa para sua carreira.</p>
+ <button class="primary" onclick="editText('heroTitle','Título do banner')">✎ Editar título</button>
+ <button onclick="editText('heroText','Texto do banner')">✎ Editar texto</button>
+ <div class="edit-hint">Demonstração da edição diretamente no conteúdo, sem abrir painel administrativo.</div>
+</div>
+<section>
+ <div class="section-head"><h2>Oportunidades disponíveis</h2><button class="edit" onclick="toast('No site real, esta ação abre a criação de vaga inline.')">＋ Nova oportunidade</button></div>
+ <div class="grid" id="jobs">
+  <article class="job" data-title="Auxiliar Administrativo"><h3>Auxiliar Administrativo</h3><p>Campo Grande – MS · Presencial</p><div class="meta"><span class="tag">Ensino médio</span><span class="tag">Tempo integral</span></div><div class="tools"><button onclick="editJob(this)">✎ Editar vaga</button><button onclick="moveJob(this,-1)">↑ Subir</button><button onclick="moveJob(this,1)">↓ Descer</button><button onclick="featureJob(this)">☆ Destacar</button><button onclick="toggleJob(this)">◉ Ocultar</button></div></article>
+  <article class="job" data-title="Recepcionista"><h3>Recepcionista</h3><p>Campo Grande – MS · Presencial</p><div class="meta"><span class="tag">Ensino médio</span><span class="tag">Atendimento</span></div><div class="tools"><button onclick="editJob(this)">✎ Editar vaga</button><button onclick="moveJob(this,-1)">↑ Subir</button><button onclick="moveJob(this,1)">↓ Descer</button><button onclick="featureJob(this)">☆ Destacar</button><button onclick="toggleJob(this)">◉ Ocultar</button></div></article>
+  <article class="job" data-title="Auxiliar de Serviços Gerais"><h3>Auxiliar de Serviços Gerais</h3><p>Campo Grande – MS · Presencial</p><div class="meta"><span class="tag">Ensino fundamental</span><span class="tag">Operacional</span></div><div class="tools"><button onclick="editJob(this)">✎ Editar vaga</button><button onclick="moveJob(this,-1)">↑ Subir</button><button onclick="moveJob(this,1)">↓ Descer</button><button onclick="featureJob(this)">☆ Destacar</button><button onclick="toggleJob(this)">◉ Ocultar</button></div></article>
+ </div>
+</section>
+<section><div class="section-head"><h2>Nossas redes sociais</h2><button onclick="editSocial()">✎ Editar links</button></div><div class="social"><a class="ig" href="https://www.instagram.com/l7gacy_recursos_humanos/" target="_blank" aria-label="Instagram">◎</a><a class="fb" href="https://www.facebook.com/groups/1130618389781884" target="_blank" aria-label="Facebook">f</a><span style="color:var(--muted);font-size:13px">Ícones coloridos e links ativos</span></div></section>
+</main>
+<footer><div><strong>JL RH RECRUTAMENTO E SELEÇÃO</strong><br><small>Conectando talentos e oportunidades.</small></div><small>Preview de administração direta · Não publicado no site oficial</small></footer>
+<dialog id="editor"><form method="dialog" class="modal" id="editForm"><h2 id="modalTitle">Editar conteúdo</h2><label for="field1">Título / conteúdo</label><input id="field1"><label for="field2">Descrição (opcional)</label><textarea id="field2"></textarea><div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="save" onclick="saveEdit(event)">Salvar nesta demonstração</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+<script>
+let editing=null;const dlg=document.getElementById('editor');
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function editText(id,title){editing={type:'text',id};document.getElementById('modalTitle').textContent=title;document.getElementById('field1').value=document.getElementById(id).textContent;document.getElementById('field2').value='';dlg.showModal()}
+function editJob(btn){const card=btn.closest('.job');editing={type:'job',card};document.getElementById('modalTitle').textContent='Editar oportunidade';document.getElementById('field1').value=card.querySelector('h3').textContent;document.getElementById('field2').value=card.querySelector('p').textContent;dlg.showModal()}
+function editSocial(){editing={type:'social'};document.getElementById('modalTitle').textContent='Editar redes sociais';document.getElementById('field1').value=document.querySelector('.ig').href;document.getElementById('field2').value=document.querySelector('.fb').href;dlg.showModal()}
+function saveEdit(e){e.preventDefault();const a=document.getElementById('field1').value,b=document.getElementById('field2').value;if(editing.type==='text')document.getElementById(editing.id).textContent=a;if(editing.type==='job'){editing.card.querySelector('h3').textContent=a;editing.card.dataset.title=a;editing.card.querySelector('p').textContent=b}if(editing.type==='social'){document.querySelector('.ig').href=a;document.querySelector('.fb').href=b}dlg.close();toast('Alteração aplicada no preview!')}
+function moveJob(btn,dir){const card=btn.closest('.job'),parent=card.parentElement;if(dir<0&&card.previousElementSibling)parent.insertBefore(card,card.previousElementSibling);if(dir>0&&card.nextElementSibling)parent.insertBefore(card.nextElementSibling,card);toast('Ordem atualizada nesta demonstração.')}
+function featureJob(btn){const c=btn.closest('.job');c.classList.toggle('featured');c.style.borderColor=c.classList.contains('featured')?'#c7a65b':'#e5eaf0';c.style.boxShadow=c.classList.contains('featured')?'0 0 0 2px #c7a65b55':'0 5px 18px #132d4610';btn.textContent=c.classList.contains('featured')?'★ Destacada':'☆ Destacar';toast('Destaque atualizado.')}
+function toggleJob(btn){const c=btn.closest('.job');c.classList.toggle('hidden-job');c.style.opacity=c.classList.contains('hidden-job')?'.35':'1';btn.textContent=c.classList.contains('hidden-job')?'◉ Mostrar':'◉ Ocultar';toast(c.classList.contains('hidden-job')?'Oportunidade ocultada no preview.':'Oportunidade exibida no preview.')}
+</script></body></html>
