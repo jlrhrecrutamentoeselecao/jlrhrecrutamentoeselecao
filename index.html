@@ -678,7 +678,7 @@ async function logout(){
   try{
    // Fallback para falhas de rede/refresh: remove somente a chave de sessão
    // deste projeto e o verificador OAuth. Não toca em dados do usuário.
-   const projectRef=new URL(SUPABASE_URL).hostname.split(".")[0];
+   const projectRef=SUPABASE_URL.replace(/^https?:\/\//,"").split(".")[0];
    const storageKey="sb-"+projectRef+"-auth-token";
    [window.localStorage,window.sessionStorage].forEach(storage=>{
     storage.removeItem(storageKey);
