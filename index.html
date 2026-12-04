@@ -247,6 +247,17 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
 .footer-copy{font-size:11px;text-align:right}
 .footer-copy a{color:var(--blue);text-decoration:none}
 @media(max-width:640px){.footer-inner{align-items:flex-start;flex-direction:column}.footer-copy{text-align:left}.footer-social{gap:8px}}
+
+/* Redes sociais do rodapé: contraste reforçado e área de clique evidente. */
+.footer .footer-social{display:flex!important;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.footer .footer-social-title{flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#f2c66d!important}
+.footer .footer-social a{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px!important;border:1px solid rgba(255,255,255,.38)!important;border-radius:999px!important;background:#fff!important;color:#11283e!important;font-size:12px!important;font-weight:800!important;text-decoration:none!important;opacity:1!important;visibility:visible!important;box-shadow:0 5px 16px rgba(0,0,0,.16);transition:transform .18s,background .18s,box-shadow .18s}
+.footer .footer-social a:hover{background:#f2c66d!important;color:#11283e!important;transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.footer .footer-social a svg{display:block!important;flex:0 0 22px;width:22px!important;height:22px!important;color:#11283e!important;opacity:1!important}
+.footer .footer-social a span{display:inline!important;color:inherit!important;opacity:1!important}
+.footer .footer-social a:focus-visible{outline:3px solid #f2c66d;outline-offset:3px}
+.job-order-controls button:disabled{opacity:.55;cursor:wait}
+@media(max-width:640px){.footer .footer-social{justify-content:flex-start}.footer .footer-social a{min-height:46px;padding:11px 14px!important}}
 </style>
 </head>
 <body>
@@ -699,23 +710,25 @@ async function loadAdmin(){
  await loadCompanyAdmin();
 }
 async function moveJobOrder(id,direction){
- if(!isAdmin){toast("Apenas administradores podem reorganizar oportunidades.");return}
- const ordered=[...adminJobs].filter(x=>x.status!=="archived").sort((a,b)=>(Number(a.sort_order??1000000)-Number(b.sort_order??1000000))||new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at));
- const index=ordered.findIndex(x=>String(x.id)===String(id)),target=index+Number(direction);
- if(index<0||target<0||target>=ordered.length)return;
- const current=ordered[index],neighbor=ordered[target];
- const temp=Math.max(0,...ordered.map(x=>Number(x.sort_order)||0))+100;
+ if(!isAdmin||!user){toast("Apenas administradores podem reorganizar oportunidades.");return}
+ const button=document.querySelector('[onclick*="moveJobOrder(\\''+id+'\\'"]');
+ if(button){button.disabled=true;button.setAttribute("aria-busy","true")}
  try{
-  const first=await db.from("jobs").update({sort_order:temp}).eq("id",current.id).select("id,sort_order").maybeSingle();
-  if(first.error)throw first.error;if(!first.data)throw new Error("O banco não autorizou alterar esta oportunidade. Verifique seu acesso de administrador.");
-  const second=await db.from("jobs").update({sort_order:Number(current.sort_order)||index+1}).eq("id",neighbor.id).select("id,sort_order").maybeSingle();
-  if(second.error)throw second.error;if(!second.data)throw new Error("Não foi possível atualizar a oportunidade vizinha.");
-  const third=await db.from("jobs").update({sort_order:Number(neighbor.sort_order)||target+1}).eq("id",current.id).select("id,sort_order").maybeSingle();
-  if(third.error)throw third.error;if(!third.data)throw new Error("Não foi possível concluir a troca de posições.");
-  await loadAdmin();await loadJobs();toast("Ordem salva. A oportunidade mudou de posição.");
- }catch(error){console.error("Erro ao reorganizar oportunidades:",error);toast(error.message||"Falha ao salvar a ordem.");await loadAdmin()}
+  const {data,error}=await db.rpc("move_job_order",{p_job_id:id,p_direction:Number(direction)});
+  if(error)throw error;
+  if(data!==true){toast("Esta oportunidade já está nessa posição.");return}
+  await Promise.all([loadAdmin(),loadJobs()]);
+  toast("Ordem atualizada com sucesso.");
+ }catch(error){
+  console.error("Erro ao reorganizar oportunidades:",error);
+  toast(error.message||"Não foi possível alterar a ordem. Atualize a página e tente novamente.");
+  await loadAdmin();
+ }finally{
+  if(button){button.disabled=false;button.removeAttribute("aria-busy")}
+ }
 }
 window.moveJobOrder=moveJobOrder;
+
 function profileField(label,value){if(value===null||value===undefined||value==="")return "";let values=value;if(typeof values==="string"){try{const parsed=JSON.parse(values);if(Array.isArray(parsed)||typeof parsed==="object")values=parsed}catch{}}let body="";if(Array.isArray(values)){body=values.length?'<ul class="candidate-list">'+values.map(v=>'<li>'+esc(typeof v==="object"?Object.entries(v).map(([k,x])=>k+": "+x).join(" · "):v)+'</li>').join("")+'</ul>':'<span class="hint">Não informado</span>'}else if(typeof values==="object"){body='<dl class="candidate-dl">'+Object.entries(values).map(([k,v])=>'<div><dt>'+esc(k.replace(/_/g," "))+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>'}else body='<p class="candidate-value">'+esc(values)+'</p>';return '<section class="candidate-section"><h3>'+label+'</h3>'+body+'</section>'}
 async function viewCandidate(id){const {data,error}=await db.from("profiles").select("*").eq("id",id).maybeSingle();if(error||!data){toast("Não foi possível abrir o cadastro.");return}const p=data,contact='<div class="candidate-summary"><div><span>Nome completo</span><strong>'+esc(p.full_name||"Não informado")+'</strong></div><div><span>E-mail de acesso</span><strong>'+esc(p.email||"Não informado")+'</strong></div><div><span>Telefone</span><strong>'+esc(p.phone||"Não informado")+'</strong></div><div><span>CPF</span><strong>'+esc(p.cpf||"Não informado")+'</strong></div><div><span>Cidade</span><strong>'+esc(p.city||"Não informada")+'</strong></div><div><span>Estado</span><strong>'+esc(p.state||"Não informado")+'</strong></div><div><span>Data de nascimento</span><strong>'+esc(p.birth_date?new Date(p.birth_date+"T12:00:00").toLocaleDateString("pt-BR"):"Não informada")+'</strong></div><div><span>Cadastro em</span><strong>'+new Date(p.created_at).toLocaleDateString("pt-BR")+'</strong></div></div>',html='<div class="candidate-profile">'+contact+profileField("Objetivo profissional",p.headline)+profileField("Resumo profissional",p.professional_summary)+profileField("Formação acadêmica",p.education)+profileField("Experiência profissional",p.experience)+profileField("Cursos e certificações",p.courses)+profileField("Habilidades",p.skills)+'<section class="candidate-section"><h3>Currículo</h3>'+(p.resume_path?btnAction("Ver currículo anexo em popup","openResume('"+p.resume_path+"')","primary"):'<span class="hint">Nenhum arquivo enviado.</span>')+'</section><p class="hint candidate-security">Por segurança, a senha nunca é exibida. O Supabase Auth mantém somente um hash protegido.</p></div>';openModal("Cadastro completo do candidato",p.full_name||"Perfil profissional",html)}
 async function openResume(path){
