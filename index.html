@@ -711,8 +711,6 @@ async function loadAdmin(){
 }
 async function moveJobOrder(id,direction){
  if(!isAdmin||!user){toast("Apenas administradores podem reorganizar oportunidades.");return}
- const button=document.querySelector('[onclick*="moveJobOrder(\\''+id+'\\'"]');
- if(button){button.disabled=true;button.setAttribute("aria-busy","true")}
  try{
   const {data,error}=await db.rpc("move_job_order",{p_job_id:id,p_direction:Number(direction)});
   if(error)throw error;
@@ -723,8 +721,6 @@ async function moveJobOrder(id,direction){
   console.error("Erro ao reorganizar oportunidades:",error);
   toast(error.message||"Não foi possível alterar a ordem. Atualize a página e tente novamente.");
   await loadAdmin();
- }finally{
-  if(button){button.disabled=false;button.removeAttribute("aria-busy")}
  }
 }
 window.moveJobOrder=moveJobOrder;
