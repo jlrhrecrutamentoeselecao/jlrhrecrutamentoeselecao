@@ -665,22 +665,51 @@ async function logout(){
  if(logoutInProgress)return;logoutInProgress=true;
  const controls=[$("logoutBtn"),$("adminLogout")].filter(Boolean);
  controls.forEach(el=>{el.disabled=true;el.setAttribute("aria-busy","true")});
+ let forceReload=false;
  try{
-  // O signOut com escopo local encerra a sessão deste navegador sem afetar
-  // outras sessões do usuário. O evento SIGNED_OUT também atualiza a interface.
+  // Primeiro tenta encerrar normalmente apenas a sessão deste navegador.
   const {error}=await db.auth.signOut({scope:"local"});
   if(error)throw error;
-  clearSignedOutState();
-  closeModal();
-  closeQuestionnaire();
-  toast("Sessão encerrada com sucesso.");
-  // A atualização das vagas é independente do logout: uma falha de rede
-  // na listagem não deve fazer parecer que a sessão continuou aberta.
-  loadJobs().catch(error=>console.error("Falha ao atualizar vagas após sair:",error));
+  const {data,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(data?.session)throw new Error("A sessão permaneceu ativa após o comando de saída.");
  }catch(error){
-  console.error("Falha ao sair da conta:",error);
-  toast(error.message||"Não foi possível encerrar a sessão. Tente novamente.");
- }finally{
+  console.error("Logout normal falhou; aplicando limpeza local segura:",error);
+  try{
+   // Fallback para falhas de rede/refresh: remove somente a chave de sessão
+   // deste projeto e o verificador OAuth. Não toca em dados do usuário.
+   const projectRef=new URL(SUPABASE_URL).hostname.split(".")[0];
+   const storageKey="sb-"+projectRef+"-auth-token";
+   [window.localStorage,window.sessionStorage].forEach(storage=>{
+    storage.removeItem(storageKey);
+    storage.removeItem(storageKey+"-code-verifier");
+   });
+   forceReload=true;
+  }catch(storageError){
+   console.error("Não foi possível limpar a sessão local:",storageError);
+   toast("Não foi possível encerrar a sessão neste navegador. Verifique as permissões de armazenamento e tente novamente.");
+   return;
+  }
+ }
+ clearSignedOutState();
+ closeModal();
+ closeQuestionnaire();
+ toast(forceReload?"Sessão local removida. Atualizando a página…":"Sessão encerrada com sucesso.");
+ if(forceReload){
+  // Reinicia o cliente Supabase para descartar qualquer sessão ainda mantida em memória.
+  window.location.reload();
+  return;
+ }
+ // A atualização das vagas é independente do logout.
+ loadJobs().catch(error=>console.error("Falha ao atualizar vagas após sair:",error));
+ try{
+  const {data}=await db.auth.getSession();
+  if(data?.session){
+   console.error("A sessão reapareceu após o logout; recarregando para sincronizar o cliente.");
+   window.location.reload();
+  }
+ }catch(error){console.error("Falha ao confirmar estado após logout:",error)}
+ finally{
   controls.forEach(el=>{el.disabled=false;el.removeAttribute("aria-busy")});
   logoutInProgress=false;
  }
