@@ -236,6 +236,17 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
 .job-order-controls .btn{min-width:32px;padding:5px 8px;font-size:14px}
 .job-order-spacer{display:inline-block;width:32px}
 @media(max-width:700px){.job-order-controls{flex-direction:column;align-items:flex-start}}
+
+.footer-inner{align-items:center}
+.footer-brand{min-width:210px}
+.footer-social{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.footer-social-title{display:block;width:100%;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.footer-social a{display:inline-flex;align-items:center;gap:7px;color:var(--blue);font-size:12px;font-weight:650;text-decoration:none;padding:8px 11px;border:1px solid var(--line);border-radius:999px;transition:background .2s,border-color .2s}
+.footer-social a:hover{background:#f3f6f8;border-color:#c9d5df}
+.footer-social svg{width:19px;height:19px;flex:0 0 19px}
+.footer-copy{font-size:11px;text-align:right}
+.footer-copy a{color:var(--blue);text-decoration:none}
+@media(max-width:640px){.footer-inner{align-items:flex-start;flex-direction:column}.footer-copy{text-align:left}.footer-social{gap:8px}}
 </style>
 </head>
 <body>
@@ -292,7 +303,15 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
  </div>
 </div>
 
-<footer class="footer"><div class="wrap footer-inner"><div><strong>JL RH — Recrutamento & Seleção</strong><br><span id="footerTagline">Conectando talentos a oportunidades.</span></div><div>© <span id="year"></span> JL RH. Todos os direitos reservados.</div><div><a href="#inicio">Voltar ao início ↑</a></div></div></footer>
+<footer class="footer"><div class="wrap footer-inner">
+ <div class="footer-brand"><strong>JL RH — Recrutamento & Seleção</strong><br><span id="footerTagline">Conectando talentos a oportunidades.</span></div>
+ <nav class="footer-social" aria-label="Redes sociais da JL RH">
+  <span class="footer-social-title">Acompanhe nossas redes</span>
+  <a href="https://www.instagram.com/l7gacy_recursos_humanos/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da JL RH"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.7" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a>
+  <a href="https://www.facebook.com/groups/1130618389781884" target="_blank" rel="noopener noreferrer" aria-label="Grupo da JL RH no Facebook para Minas Gerais"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.6 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.7V13h2.7v8z"/></svg><span>Facebook · Grupo MG</span></a>
+ </nav>
+ <div class="footer-copy">© <span id="year"></span> JL RH. Todos os direitos reservados.<br><a href="#inicio">Voltar ao início ↑</a></div>
+</div></footer>
 
 <div class="about-overlay" id="aboutOverlay" aria-hidden="true">
  <div class="about-shell" role="dialog" aria-modal="true" aria-labelledby="aboutPopupTitle">
@@ -680,16 +699,23 @@ async function loadAdmin(){
  await loadCompanyAdmin();
 }
 async function moveJobOrder(id,direction){
- if(!isAdmin)return;
- const ordered=adminJobs.filter(x=>x.status!=="archived").sort((a,b)=>(Number(a.sort_order??1000000)-Number(b.sort_order??1000000))||new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at));
- const index=ordered.findIndex(x=>x.id===id),target=index+direction;
+ if(!isAdmin){toast("Apenas administradores podem reorganizar oportunidades.");return}
+ const ordered=[...adminJobs].filter(x=>x.status!=="archived").sort((a,b)=>(Number(a.sort_order??1000000)-Number(b.sort_order??1000000))||new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at));
+ const index=ordered.findIndex(x=>String(x.id)===String(id)),target=index+Number(direction);
  if(index<0||target<0||target>=ordered.length)return;
- const [item]=ordered.splice(index,1);ordered.splice(target,0,item);
- const updates=await Promise.all(ordered.map((job,i)=>db.from("jobs").update({sort_order:i+1}).eq("id",job.id)));
- const failed=updates.find(x=>x.error);
- if(failed){toast(failed.error.message||"Não foi possível salvar a ordem.");await loadAdmin();return}
- await Promise.all([loadJobs(),loadAdmin()]);toast("Ordem das oportunidades atualizada.");
+ const current=ordered[index],neighbor=ordered[target];
+ const temp=Math.max(0,...ordered.map(x=>Number(x.sort_order)||0))+100;
+ try{
+  const first=await db.from("jobs").update({sort_order:temp}).eq("id",current.id).select("id,sort_order").maybeSingle();
+  if(first.error)throw first.error;if(!first.data)throw new Error("O banco não autorizou alterar esta oportunidade. Verifique seu acesso de administrador.");
+  const second=await db.from("jobs").update({sort_order:Number(current.sort_order)||index+1}).eq("id",neighbor.id).select("id,sort_order").maybeSingle();
+  if(second.error)throw second.error;if(!second.data)throw new Error("Não foi possível atualizar a oportunidade vizinha.");
+  const third=await db.from("jobs").update({sort_order:Number(neighbor.sort_order)||target+1}).eq("id",current.id).select("id,sort_order").maybeSingle();
+  if(third.error)throw third.error;if(!third.data)throw new Error("Não foi possível concluir a troca de posições.");
+  await loadAdmin();await loadJobs();toast("Ordem salva. A oportunidade mudou de posição.");
+ }catch(error){console.error("Erro ao reorganizar oportunidades:",error);toast(error.message||"Falha ao salvar a ordem.");await loadAdmin()}
 }
+window.moveJobOrder=moveJobOrder;
 function profileField(label,value){if(value===null||value===undefined||value==="")return "";let values=value;if(typeof values==="string"){try{const parsed=JSON.parse(values);if(Array.isArray(parsed)||typeof parsed==="object")values=parsed}catch{}}let body="";if(Array.isArray(values)){body=values.length?'<ul class="candidate-list">'+values.map(v=>'<li>'+esc(typeof v==="object"?Object.entries(v).map(([k,x])=>k+": "+x).join(" · "):v)+'</li>').join("")+'</ul>':'<span class="hint">Não informado</span>'}else if(typeof values==="object"){body='<dl class="candidate-dl">'+Object.entries(values).map(([k,v])=>'<div><dt>'+esc(k.replace(/_/g," "))+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>'}else body='<p class="candidate-value">'+esc(values)+'</p>';return '<section class="candidate-section"><h3>'+label+'</h3>'+body+'</section>'}
 async function viewCandidate(id){const {data,error}=await db.from("profiles").select("*").eq("id",id).maybeSingle();if(error||!data){toast("Não foi possível abrir o cadastro.");return}const p=data,contact='<div class="candidate-summary"><div><span>Nome completo</span><strong>'+esc(p.full_name||"Não informado")+'</strong></div><div><span>E-mail de acesso</span><strong>'+esc(p.email||"Não informado")+'</strong></div><div><span>Telefone</span><strong>'+esc(p.phone||"Não informado")+'</strong></div><div><span>CPF</span><strong>'+esc(p.cpf||"Não informado")+'</strong></div><div><span>Cidade</span><strong>'+esc(p.city||"Não informada")+'</strong></div><div><span>Estado</span><strong>'+esc(p.state||"Não informado")+'</strong></div><div><span>Data de nascimento</span><strong>'+esc(p.birth_date?new Date(p.birth_date+"T12:00:00").toLocaleDateString("pt-BR"):"Não informada")+'</strong></div><div><span>Cadastro em</span><strong>'+new Date(p.created_at).toLocaleDateString("pt-BR")+'</strong></div></div>',html='<div class="candidate-profile">'+contact+profileField("Objetivo profissional",p.headline)+profileField("Resumo profissional",p.professional_summary)+profileField("Formação acadêmica",p.education)+profileField("Experiência profissional",p.experience)+profileField("Cursos e certificações",p.courses)+profileField("Habilidades",p.skills)+'<section class="candidate-section"><h3>Currículo</h3>'+(p.resume_path?btnAction("Ver currículo anexo em popup","openResume('"+p.resume_path+"')","primary"):'<span class="hint">Nenhum arquivo enviado.</span>')+'</section><p class="hint candidate-security">Por segurança, a senha nunca é exibida. O Supabase Auth mantém somente um hash protegido.</p></div>';openModal("Cadastro completo do candidato",p.full_name||"Perfil profissional",html)}
 async function openResume(path){
