@@ -318,7 +318,7 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
  <div class="footer-brand"><strong>JL RH — Recrutamento & Seleção</strong><br><span id="footerTagline">Conectando talentos a oportunidades.</span></div>
  <nav class="footer-social" aria-label="Redes sociais da JL RH">
   <span class="footer-social-title">Acompanhe nossas redes</span>
-  <a href="https://www.instagram.com/l7gacy_recursos_humanos/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da JL RH"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.7" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a>
+  <a href="https://www.instagram.com/jlrhrecrutamentoeselecao/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da JL RH"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.7" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a>
   <a href="https://www.facebook.com/groups/1130618389781884" target="_blank" rel="noopener noreferrer" aria-label="Grupo da JL RH no Facebook para Minas Gerais"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.6 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.7V13h2.7v8z"/></svg><span>Facebook · Grupo MG</span></a>
  </nav>
  <div class="footer-copy">© <span id="year"></span> JL RH. Todos os direitos reservados.<br><a href="#inicio">Voltar ao início ↑</a></div>
@@ -625,14 +625,15 @@ async function adminRestoreQuestionnaire(id){const {error}=await db.from("compan
 async function loadCompanyAdmin(){const [q,c]=await Promise.all([db.from("company_questionnaires").select("*").order("created_at",{ascending:false}),db.from("company_accounts").select("*").order("created_at",{ascending:false})]);if(q.error||c.error){toast("Erro ao carregar questionários ou contas empresariais.");return}const qs=q.data||[],cs=c.data||[];$("companyQuestionnairesAdmin").innerHTML=qs.length?'<table class="table"><thead><tr><th>Empresa / vaga</th><th>Enviado em</th><th>Origem</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+qs.map(x=>'<tr><td><strong>'+esc(x.company_name)+'</strong><br>'+esc(x.payload.cargo||"")+'</td><td>'+new Date(x.created_at).toLocaleString("pt-BR")+'</td><td>'+(x.owner_id?"Conta empresarial":"Visitante / sem conta")+'</td><td>'+esc(x.status==="active"?"Ativo":"Arquivado")+'</td><td>'+btnAction("Visualizar","viewAdminQuestionnaire('"+x.id+"')")+" "+btnAction("Editar","editAdminQuestionnaire('"+x.id+"')")+' '+(x.status==="active"?btnAction("Arquivar","adminArchiveQuestionnaire('"+x.id+"')","danger"):(x.owner_id?btnAction("Devolver à empresa","adminRestoreQuestionnaire('"+x.id+"')","primary"):btnAction("Restaurar","adminRestoreQuestionnaire('"+x.id+"')","primary")))+'</td></tr>').join("")+'</tbody></table>':'<p class="hint">Nenhum questionário recebido.</p>';$("companyAccountsAdmin").innerHTML=cs.length?'<table class="table"><thead><tr><th>Empresa</th><th>Responsável</th><th>WhatsApp</th><th>Segmento</th><th>Endereço</th></tr></thead><tbody>'+cs.map(x=>'<tr><td>'+esc(x.company_name)+'</td><td>'+esc(x.responsible_name)+'</td><td>'+esc(x.whatsapp)+'</td><td>'+esc(x.niche)+'</td><td>'+esc(x.address)+'</td></tr>').join("")+'</tbody></table>':'<p class="hint">Nenhuma conta empresarial cadastrada.</p>'}
 
 function authModal(mode="login",err=""){const signup=mode==="signup";openModal(signup?"Criar conta de candidato":"Entrar na sua conta",signup?"Crie seu acesso para salvar seu currículo e acompanhar candidaturas.":"Acesse sua área de candidato ou painel administrativo.",(err?'<div class="profile-box">'+esc(err)+'</div>':"")+'<div class="tabs"><button class="tab '+(!signup?"active":"")+'" onclick="authModal(\'login\')">Entrar</button><button class="tab '+(signup?"active":"")+'" onclick="authModal(\'signup\')">Criar conta</button></div><form id="authForm" class="form-grid">'+(signup?'<div class="field full"><label>Nome completo</label><input id="authName" required autocomplete="name"></div><div class="field"><label>Telefone</label><input id="authPhone" autocomplete="tel"></div>':"")+'<div class="field full"><label>E-mail</label><input id="authEmail" type="email" required autocomplete="email"></div><div class="field full"><label>Senha</label><input id="authPassword" type="password" minlength="8" required autocomplete="'+(signup?"new-password":"current-password")+'"></div><div class="full modal-actions"><button type="button" class="btn outline" onclick="closeModal()">Cancelar</button><button class="btn primary" type="submit">'+(signup?"Criar minha conta":"Entrar")+'</button></div></form>');$("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("authEmail").value.trim(),password=$("authPassword").value;let result;if(signup){result=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://jlrhrecrutamentoeselecao.vercel.app/",data:{full_name:$("authName").value.trim(),phone:$("authPhone").value.trim()}}})}else{result=await db.auth.signInWithPassword({email,password})}if(result.error){authModal(mode,result.error.message);return}if(signup&&!result.data.session){openModal("Confirme seu e-mail","Enviamos uma mensagem de confirmação para "+email+". Após confirmar, volte para entrar.",'<p>Verifique também a caixa de spam. Depois da confirmação, faça login para completar seu perfil.</p><div class="modal-actions"><button class="btn primary" onclick="authModal(\'login\')">Ir para entrar</button></div>');return}user=result.data.user;await afterAuth();closeModal();toast(signup?"Conta criada com sucesso.":"Login realizado.");/* Perfil permanece opcional após o login. */})}
-async function afterAuth(){const {data,error}=await db.auth.getUser();if(error)throw error;user=data.user||null;isAdmin=false;isCompany=false;companyAccount=null;profile=null;if(user){const role=await db.from("admin_users").select("role").eq("user_id",user.id).maybeSingle();isAdmin=!!(role.data&&["admin","editor"].includes(role.data.role));if(!isAdmin){await ensureCompanyAccount();const c=await db.from("company_accounts").select("*").eq("user_id",user.id).maybeSingle();companyAccount=c.data||null;isCompany=!!companyAccount}const p=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();profile=p.data||{id:user.id,full_name:user.user_metadata?.full_name||"",phone:user.user_metadata?.phone||""}}updateAccountUI();await loadJobs()}
+async function afterAuth(){if(logoutInProgress)return;const {data,error}=await db.auth.getUser();if(error)throw error;if(logoutInProgress)return;user=data.user||null;isAdmin=false;isCompany=false;companyAccount=null;profile=null;if(user){const role=await db.from("admin_users").select("role").eq("user_id",user.id).maybeSingle();if(logoutInProgress)return;isAdmin=!!(role.data&&["admin","editor"].includes(role.data.role));if(!isAdmin){await ensureCompanyAccount();if(logoutInProgress)return;const c=await db.from("company_accounts").select("*").eq("user_id",user.id).maybeSingle();if(logoutInProgress)return;companyAccount=c.data||null;isCompany=!!companyAccount}const p=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(logoutInProgress)return;profile=p.data||{id:user.id,full_name:user.user_metadata?.full_name||"",phone:user.user_metadata?.phone||""}}if(logoutInProgress)return;updateAccountUI();await loadJobs()}
 function clearSignedOutState(){user=null;profile=null;isAdmin=false;isCompany=false;companyAccount=null;companyJobs=[];companyQuestionnaires=[];adminJobs=[];adminApplications=[];adminProfiles=[];$( "adminDrawer")?.classList.remove("open");$("adminPanel")?.classList.add("hidden");updateAccountUI()}
 let authEventQueue=Promise.resolve();
 db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){queueMicrotask(()=>{clearSignedOutState()});return}
- if(session?.user&&["SIGNED_IN","TOKEN_REFRESHED","USER_UPDATED"].includes(event)){queueMicrotask(()=>{authEventQueue=authEventQueue.then(()=>afterAuth()).catch(error=>console.error("Falha ao sincronizar sessão:",error))})}
+ if(logoutInProgress)return;
+ if(event==="SIGNED_OUT"){queueMicrotask(()=>{if(!logoutInProgress)clearSignedOutState()});return}
+ if(session?.user&&["SIGNED_IN","TOKEN_REFRESHED","USER_UPDATED"].includes(event)){queueMicrotask(()=>{if(logoutInProgress)return;authEventQueue=authEventQueue.then(()=>{if(!logoutInProgress)return afterAuth()}).catch(error=>console.error("Falha ao sincronizar sessão:",error))})}
 });
-window.addEventListener("pageshow",async()=>{try{const {data,error}=await db.auth.getSession();if(!error&&data.session&&(!user||user.id!==data.session.user.id))await afterAuth()}catch(error){console.error("Falha ao restaurar sessão:",error)}});
+window.addEventListener("pageshow",async()=>{if(logoutInProgress)return;try{const {data,error}=await db.auth.getSession();if(!logoutInProgress&&!error&&data.session&&(!user||user.id!==data.session.user.id))await afterAuth()}catch(error){console.error("Falha ao restaurar sessão:",error)}});
 function updateAccountUI(){$("accountBtn").textContent=user?(isAdmin?"Administração":isCompany?"Painel da empresa":"Minha conta"):"Entrar";$("profileBtn").textContent=user?(isCompany?"Conta empresarial":"Meu perfil"):"Criar perfil";$("applicationsBtn").classList.toggle("hidden",!user||isAdmin||isCompany);$("logoutBtn").classList.toggle("hidden",!user);if(isAdmin){$("adminPanel").classList.remove("hidden");$("adminDrawer").classList.add("open");loadAdmin()}else{$("adminPanel").classList.add("hidden");$("adminDrawer").classList.remove("open")}}
 function openAccountEdit(){if(!user){authModal("login");return}if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth"});return}const p=profile||{};openModal("Minha conta","Edite seus dados pessoais e mantenha seu currículo atualizado.",'<div class="profile-box">Conta: '+esc(user.email)+'</div><form id="profileForm" class="form-grid"><div class="field full"><label>Nome completo</label><input id="pName" required value="'+esc(p.full_name)+'"></div><div class="field"><label>Telefone</label><input id="pPhone" value="'+esc(p.phone)+'"></div><div class="field"><label>CPF (opcional)</label><input id="pCpf" value="'+esc(p.cpf)+'"></div><div class="field"><label>Cidade</label><input id="pCity" value="'+esc(p.city)+'"></div><div class="field"><label>Estado</label><select id="pState"><option value="">Selecione</option>'+["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"].map(s=>'<option '+(p.state===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div><div class="field full"><label>Objetivo profissional</label><input id="pHeadline" value="'+esc(p.headline)+'"></div><div class="field full"><label>Resumo profissional</label><textarea id="pSummary" rows="3">'+esc(p.professional_summary)+'</textarea></div><div class="field full"><label>Formação (uma por linha)</label><textarea id="pEducation" rows="2">'+esc((p.education||[]).join("\n"))+'</textarea></div><div class="field full"><label>Experiência (uma por linha)</label><textarea id="pExperience" rows="2">'+esc((p.experience||[]).join("\n"))+'</textarea></div><div class="field full"><label>Cursos e habilidades</label><textarea id="pSkills" rows="2">'+esc((p.skills||[]).join(", "))+'</textarea></div><div class="field full"><label>Enviar currículo (PDF, JPG ou PNG; até 10 MB)</label><input id="pResume" type="file" accept=".pdf,.jpg,.jpeg,.png"><small class="hint">'+(p.resume_path?"Currículo salvo na sua conta.":"Nenhum currículo enviado ainda.")+'</small></div><div class="full modal-actions"><button class="btn primary" type="submit">Salvar alterações</button></div></form>');$("profileForm").addEventListener("submit",saveProfile)}
 async function uploadResume(file){if(!file)return profile?.resume_path||null;if(file.size>10*1024*1024)throw new Error("O arquivo deve ter no máximo 10 MB.");const ext=(file.name.split(".").pop()||"pdf").toLowerCase();if(!["pdf","jpg","jpeg","png"].includes(ext))throw new Error("Formato não permitido. Envie PDF, JPG ou PNG.");const path=user.id+"/"+Date.now()+"."+ext;const {error}=await db.storage.from("candidate-resumes").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;return path}
@@ -662,54 +663,34 @@ function statusLabel(s){return({received:"Recebida",in_review:"Em análise",inte
 async function accountAction(){if(!user){authModal("login");return}if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth"});return}if(isCompany){await loadCompanyDashboard();return}openAccountEdit()}
 let logoutInProgress=false;
 async function logout(){
- if(logoutInProgress)return;logoutInProgress=true;
+ if(logoutInProgress)return;
+ logoutInProgress=true;
  const controls=[$("logoutBtn"),$("adminLogout")].filter(Boolean);
  controls.forEach(el=>{el.disabled=true;el.setAttribute("aria-busy","true")});
- let forceReload=false;
  try{
-  // Primeiro tenta encerrar normalmente apenas a sessão deste navegador.
-  const {error}=await db.auth.signOut({scope:"local"});
-  if(error)throw error;
-  const {data,error:sessionError}=await db.auth.getSession();
-  if(sessionError)throw sessionError;
-  if(data?.session)throw new Error("A sessão permaneceu ativa após o comando de saída.");
- }catch(error){
-  console.error("Logout normal falhou; aplicando limpeza local segura:",error);
+  // Impede uma renovação automática enquanto a sessão é encerrada.
+  try{db.auth.stopAutoRefresh()}catch(error){console.warn("Não foi possível pausar a renovação automática:",error)}
   try{
-   // Fallback para falhas de rede/refresh: remove somente a chave de sessão
-   // deste projeto e o verificador OAuth. Não toca em dados do usuário.
-   const projectRef=SUPABASE_URL.replace(/^https?:\/\//,"").split(".")[0];
-   const storageKey="sb-"+projectRef+"-auth-token";
-   [window.localStorage,window.sessionStorage].forEach(storage=>{
-    storage.removeItem(storageKey);
-    storage.removeItem(storageKey+"-code-verifier");
-   });
-   forceReload=true;
-  }catch(storageError){
-   console.error("Não foi possível limpar a sessão local:",storageError);
-   toast("Não foi possível encerrar a sessão neste navegador. Verifique as permissões de armazenamento e tente novamente.");
-   return;
+   const {error}=await db.auth.signOut({scope:"local"});
+   if(error)console.warn("O Supabase retornou erro ao encerrar; a limpeza local será concluída:",error);
+  }catch(error){console.warn("Falha no signOut do Supabase; aplicando limpeza local:",error)}
+  // Remove explicitamente apenas as credenciais locais deste projeto.
+  const projectRef=SUPABASE_URL.replace(/^https?:\\/\\//,"").split(".")[0];
+  const storageKey="sb-"+projectRef+"-auth-token";
+  for(const storage of [window.localStorage,window.sessionStorage]){
+   const keys=[];
+   for(let i=0;i<storage.length;i++){const key=storage.key(i);if(key===storageKey||key===storageKey+"-code-verifier")keys.push(key)}
+   keys.forEach(key=>storage.removeItem(key));
   }
- }
- clearSignedOutState();
- closeModal();
- closeQuestionnaire();
- toast(forceReload?"Sessão local removida. Atualizando a página…":"Sessão encerrada com sucesso.");
- if(forceReload){
-  // Reinicia o cliente Supabase para descartar qualquer sessão ainda mantida em memória.
-  window.location.reload();
-  return;
- }
- // A atualização das vagas é independente do logout.
- loadJobs().catch(error=>console.error("Falha ao atualizar vagas após sair:",error));
- try{
-  const {data}=await db.auth.getSession();
-  if(data?.session){
-   console.error("A sessão reapareceu após o logout; recarregando para sincronizar o cliente.");
-   window.location.reload();
-  }
- }catch(error){console.error("Falha ao confirmar estado após logout:",error)}
- finally{
+  clearSignedOutState();
+  closeModal();
+  closeQuestionnaire();
+  toast("Você saiu da sua conta.");
+  // Reinicia a página com a sessão local já removida; evita reidratação do cliente antigo.
+  window.location.replace(window.location.pathname+window.location.search);
+ }catch(error){
+  console.error("Falha ao limpar a sessão local:",error);
+  toast("Não foi possível concluir a saída. Verifique se o navegador permite limpar os dados deste site.");
   controls.forEach(el=>{el.disabled=false;el.removeAttribute("aria-busy")});
   logoutInProgress=false;
  }
