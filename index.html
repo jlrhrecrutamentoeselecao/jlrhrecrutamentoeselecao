@@ -664,7 +664,7 @@ toast("Candidatura retirada.");await myApplications()
 }
 function statusLabel(s){return({received:"Recebida",in_review:"Em análise",interview:"Entrevista",approved:"Aprovada",rejected:"Não selecionada",withdrawn:"Retirada"})[s]||s}
 async function accountAction(){if(!user){authModal("login");return}if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth"});return}if(isCompany){await loadCompanyDashboard();return}openAccountEdit()}
-let logoutInProgress=false;
+let logoutInProgress=(()=>{try{return window.localStorage.getItem(LOGOUT_FLAG_KEY)==="1"}catch(error){return false}})();
 async function logout(){
  if(logoutInProgress)return;
  try{window.localStorage.setItem(LOGOUT_FLAG_KEY,"1")}catch(error){console.warn("Não foi possível sinalizar a saída para outras abas:",error)}
