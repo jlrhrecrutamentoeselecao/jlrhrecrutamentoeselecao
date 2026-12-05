@@ -751,7 +751,6 @@ async function loadAdmin(){
  $("archivedJobsAdmin").innerHTML=allj.filter(x=>x.status==="archived").length?'<table class="table"><thead><tr><th>Vaga arquivada</th><th>Local</th><th>Arquivada em</th><th>Ações</th></tr></thead><tbody>'+
  allj.filter(x=>x.status==="archived").map(x=>'<tr><td><strong>'+esc(x.title)+'</strong><br>'+esc(x.company)+'</td><td>'+esc([x.city,x.state].filter(Boolean).join(" / "))+'</td><td>'+new Date(x.updated_at||x.created_at).toLocaleDateString("pt-BR")+'</td><td>'+
  btnAction("Editar","editJob(\''+x.id+'\')")+' '+btnAction("Reativar","reactivateJob(\''+x.id+'\')","primary")+(x.created_by?" "+btnAction("Devolver à empresa","returnJobToCompany(\''+x.id+'\')"):"")+'</td></tr>').join("")+'</tbody></table>':'<p class="hint">Ainda não há vagas arquivadas.</p>';
- renderAdminCandidates();
  const jf=$("appJobFilter");jf.innerHTML='<option value="">Todas as vagas ativas</option>'+allj.filter(x=>x.status==="published").map(x=>'<option value="'+x.id+'">'+esc(x.title)+'</option>').join("");
  adminFilterOptions("appStateFilter",candidates.map(x=>x.state),"Todos os estados");
  adminFilterOptions("appCityFilter",candidates.map(x=>x.city),"Todas as cidades");
