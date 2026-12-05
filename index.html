@@ -259,12 +259,35 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
 .job-order-controls button:disabled{opacity:.55;cursor:wait}
 @media(max-width:640px){.footer .footer-social{justify-content:flex-start}.footer .footer-social a{min-height:46px;padding:11px 14px!important}}
 </style>
+<style>
+/* Ajustes visuais solicitados: Banco de Talentos e saída em link textual */
+.job.job-talent{
+  background:#fff;
+  border:1px solid #dce9df;
+  box-shadow:0 7px 22px rgba(20,39,58,.045);
+}
+.job.job-talent:before{opacity:1;background:linear-gradient(180deg,#3c8b5b,#b9d9c1)}
+.job.job-talent:hover{border-color:#a9cdb2;box-shadow:0 16px 34px rgba(35,112,68,.09)}
+.job.job-talent h3,.job.job-talent .job-preview-grid strong{color:#17334d}
+.job.job-talent .job-preview-grid section{background:#fbfdfb;border-color:#e5eee7}
+.job.job-talent .job-preview-requirements{background:#f7fbf7;border-color:#e1ece3}
+.job.job-talent .tag,.job.job-talent .talent-pill{background:#edf6ef;color:#28633d;border-color:#d7e9db}
+.job.job-talent .talent-note{color:#456b50}
+.actions .logout-link{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 2px;margin-left:5px;border:0;background:transparent;
+  color:#536273;font-size:12px;font-weight:650;text-decoration:none;
+  cursor:pointer;transition:color .18s;
+}
+.actions .logout-link:hover{color:#a23d3d;text-decoration:underline}
+@media(max-width:600px){.actions .logout-link{font-size:11px;padding:7px 1px}}
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap nav">
 <a class="brand" href="#inicio"><img src="https://i.imgur.com/xu12NVa.png" alt="JL RH"><span>JL RH<small>RECRUTAMENTO & SELEÇÃO</small></span></a>
 <nav class="links" aria-label="Navegação"><a href="#inicio">Início</a><a href="#vagas">Vagas</a><a href="#sobre" data-open-about>Sobre</a><a href="#empresas" data-open-enterprises>Empresas</a></nav>
-<div class="actions"><button class="btn outline" id="accountBtn">Entrar</button><button class="btn primary" id="profileBtn">Área do candidato</button><button class="btn soft hidden" id="applicationsBtn" type="button">Minhas candidaturas</button><button class="btn danger hidden" id="logoutBtn" type="button" aria-label="Sair da sua conta">Sair</button></div>
+<div class="actions"><button class="btn outline" id="accountBtn">Entrar</button><button class="btn primary" id="profileBtn">Área do candidato</button><button class="btn soft hidden" id="applicationsBtn" type="button">Minhas candidaturas</button><a class="logout-link hidden" id="logoutBtn" href="#" aria-label="Sair da sua conta">Sair</a></div>
 </div>
 <div class="home-questionnaire-bar">
  <div class="wrap home-questionnaire-inner">
