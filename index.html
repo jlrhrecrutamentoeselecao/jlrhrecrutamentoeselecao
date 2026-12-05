@@ -668,25 +668,29 @@ async function logout(){
  const controls=[$("logoutBtn"),$("adminLogout")].filter(Boolean);
  controls.forEach(el=>{el.disabled=true;el.setAttribute("aria-busy","true")});
  try{
-  // Impede uma renovação automática enquanto a sessão é encerrada.
+  // Interrompe a renovação antes de iniciar a limpeza local.
   try{db.auth.stopAutoRefresh()}catch(error){console.warn("Não foi possível pausar a renovação automática:",error)}
-  try{
-   const {error}=await db.auth.signOut({scope:"local"});
-   if(error)console.warn("O Supabase retornou erro ao encerrar; a limpeza local será concluída:",error);
-  }catch(error){console.warn("Falha no signOut do Supabase; aplicando limpeza local:",error)}
-  // Remove explicitamente apenas as credenciais locais deste projeto.
+  // O encerramento local não pode depender de uma resposta de rede.
+  const signOutTask=db.auth.signOut({scope:"local"}).catch(error=>{
+   console.warn("O Supabase não concluiu o signOut; a sessão local será removida mesmo assim:",error);
+  });
+  await Promise.race([signOutTask,new Promise(resolve=>setTimeout(resolve,1200))]);
+  // Remove somente as credenciais de autenticação deste projeto.
   const projectRef=SUPABASE_URL.split("://").pop().split(".")[0];
   const storageKey="sb-"+projectRef+"-auth-token";
   for(const storage of [window.localStorage,window.sessionStorage]){
    const keys=[];
-   for(let i=0;i<storage.length;i++){const key=storage.key(i);if(key===storageKey||key===storageKey+"-code-verifier")keys.push(key)}
+   for(let i=0;i<storage.length;i++){
+    const key=storage.key(i);
+    if(key===storageKey||key===storageKey+"-code-verifier")keys.push(key);
+   }
    keys.forEach(key=>storage.removeItem(key));
   }
   clearSignedOutState();
   closeModal();
   closeQuestionnaire();
   toast("Você saiu da sua conta.");
-  // Reinicia a página com a sessão local já removida; evita reidratação do cliente antigo.
+  // A recarga inicia um cliente novo, sem a sessão local anterior.
   window.location.replace(window.location.pathname+window.location.search);
  }catch(error){
   console.error("Falha ao limpar a sessão local:",error);
