@@ -440,6 +440,8 @@ function openModal(t,s,h){$("modalTitle").textContent=t;$("modalSubtitle").textC
 function brandWhatsAppButtons(root=document){root.querySelectorAll('a[href*="wa.me"],a[href*="api.whatsapp.com"],a[href*="whatsapp.com/send"]').forEach(a=>{if(a.querySelector(".wa-logo"))return;const img=document.createElement("img");img.className="wa-logo";img.alt="";img.src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg";a.prepend(img)})}
 function closeModal(){$("modalBg").classList.remove("open");document.body.style.overflow=""}
 function btnAction(label,fn,cls="outline"){return '<button class="btn '+cls+'" type="button" onclick="'+fn+'">'+label+'</button>'}
+function adminJobActionButton(label,action,id,cls="outline"){return '<button class="btn '+cls+'" type="button" data-admin-job-action="'+action+'" data-job-id="'+esc(id)+'">'+label+'</button>'}
+function bindAdminJobActions(){["jobsAdmin","archivedJobsAdmin"].forEach(containerId=>{const root=$(containerId);if(!root||root.dataset.jobActionsBound==="1")return;root.dataset.jobActionsBound="1";root.addEventListener("click",async event=>{const button=event.target.closest("[data-admin-job-action]");if(!button||!root.contains(button))return;const action=button.dataset.adminJobAction,id=button.dataset.jobId;if(!id)return;button.disabled=true;try{if(action==="edit")await editJob(id);else if(action==="toggle")await toggleJob(id);else if(action==="publish")await publishJob(id);else if(action==="archive")await archiveJob(id);else if(action==="reactivate")await reactivateJob(id)}catch(error){console.error("Falha na ação administrativa da vaga:",error);toast(error.message||"Não foi possível executar a ação.")}finally{button.disabled=false}})})}
 let jobsLoadRequest=0;
 async function loadJobs(){
  const request=++jobsLoadRequest,listEl=$("jobList"),countEl=$("resultCount");
@@ -745,12 +747,13 @@ async function loadAdmin(){
  const visible=allj.filter(x=>x.status!=="archived");
  $("jobsAdmin").innerHTML=visible.length?'<table class="table"><thead><tr><th>Ordem</th><th>Vaga</th><th>Local</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+
  visible.map((x,i)=>'<tr><td><div class="job-order-controls">'+(i?btnAction("↑","moveJobOrder(\''+x.id+'\',-1)","outline"):'<span class="job-order-spacer"></span>')+(i<visible.length-1?btnAction("↓","moveJobOrder(\''+x.id+'\',1)","outline"):'<span class="job-order-spacer"></span>')+'</div><small class="hint">#'+(i+1)+'</small></td><td><strong>'+esc(x.title)+'</strong><br>'+esc(x.company)+'</td><td>'+esc([x.city,x.state].filter(Boolean).join(" / ")||x.location||"A combinar")+'</td><td>'+esc(x.status==="published"?"Ativa":x.status==="closed"?"Encerrada":x.status)+'</td><td>'+
- btnAction("Editar","editJob(\''+x.id+'\')")+(x.briefing_payload?" "+btnAction("Ver briefing","viewAdminJobBriefing(\''+x.id+'\')"):"")+' '+
- btnAction(x.status==="published"?"Encerrar":"Liberar na página inicial",x.status==="published"?"toggleJob(\''+x.id+'\')":"publishJob(\''+x.id+'\')",x.status==="published"?"outline":"primary")+' '+
- btnAction("Arquivar","archiveJob(\''+x.id+'\')","danger")+'</td></tr>').join("")+'</tbody></table>':'<p class="hint">Nenhuma vaga ativa ou encerrada.</p>';
+ adminJobActionButton("Editar","edit",x.id)+(x.briefing_payload?" "+btnAction("Ver briefing","viewAdminJobBriefing(\''+x.id+'\')"):"")+' '+
+ adminJobActionButton(x.status==="published"?"Encerrar":"Liberar na página inicial",x.status==="published"?"toggle":"publish",x.id,x.status==="published"?"outline":"primary")+' '+
+ adminJobActionButton("Arquivar","archive",x.id,"danger")+'</td></tr>').join("")+'</tbody></table>':'<p class="hint">Nenhuma vaga ativa ou encerrada.</p>';
  $("archivedJobsAdmin").innerHTML=allj.filter(x=>x.status==="archived").length?'<table class="table"><thead><tr><th>Vaga arquivada</th><th>Local</th><th>Arquivada em</th><th>Ações</th></tr></thead><tbody>'+
  allj.filter(x=>x.status==="archived").map(x=>'<tr><td><strong>'+esc(x.title)+'</strong><br>'+esc(x.company)+'</td><td>'+esc([x.city,x.state].filter(Boolean).join(" / "))+'</td><td>'+new Date(x.updated_at||x.created_at).toLocaleDateString("pt-BR")+'</td><td>'+
- btnAction("Editar","editJob(\''+x.id+'\')")+' '+btnAction("Reativar","reactivateJob(\''+x.id+'\')","primary")+(x.created_by?" "+btnAction("Devolver à empresa","returnJobToCompany(\''+x.id+'\')"):"")+'</td></tr>').join("")+'</tbody></table>':'<p class="hint">Ainda não há vagas arquivadas.</p>';
+ adminJobActionButton("Editar","edit",x.id)+' '+adminJobActionButton("Reativar","reactivate",x.id,"primary")+(x.created_by?" "+btnAction("Devolver à empresa","returnJobToCompany(\''+x.id+'\')"):"")+'</td></tr>').join("")+'</tbody></table>':'<p class="hint">Ainda não há vagas arquivadas.</p>';
+ bindAdminJobActions();
  const jf=$("appJobFilter");jf.innerHTML='<option value="">Todas as vagas ativas</option>'+allj.filter(x=>x.status==="published").map(x=>'<option value="'+x.id+'">'+esc(x.title)+'</option>').join("");
  adminFilterOptions("appStateFilter",candidates.map(x=>x.state),"Todos os estados");
  adminFilterOptions("appCityFilter",candidates.map(x=>x.city),"Todas as cidades");
