@@ -675,7 +675,7 @@ async function logout(){
    if(error)console.warn("O Supabase retornou erro ao encerrar; a limpeza local será concluída:",error);
   }catch(error){console.warn("Falha no signOut do Supabase; aplicando limpeza local:",error)}
   // Remove explicitamente apenas as credenciais locais deste projeto.
-  const projectRef=SUPABASE_URL.replace(/^https?:\\/\\//,"").split(".")[0];
+  const projectRef=SUPABASE_URL.split("://").pop().split(".")[0];
   const storageKey="sb-"+projectRef+"-auth-token";
   for(const storage of [window.localStorage,window.sessionStorage]){
    const keys=[];
