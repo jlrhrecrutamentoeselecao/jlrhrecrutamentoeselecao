@@ -281,6 +281,24 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
 .logout-link:hover{color:#a23d3d;text-decoration:underline}
 .logout-link[aria-busy="true"]{opacity:.55;pointer-events:none}
 
+
+/* Confirmação de acesso aos canais exclusivos para empresas */
+.employer-gate{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(9,24,39,.78);backdrop-filter:blur(6px)}
+.employer-gate.open{display:flex}
+body.employer-gate-open{overflow:hidden}
+.employer-gate-card{position:relative;width:min(540px,100%);max-height:92vh;overflow:auto;padding:34px 30px 28px;border:1px solid rgba(185,154,98,.35);border-radius:22px;background:#fffefa;box-shadow:0 30px 100px rgba(0,0,0,.34);color:#26394a}
+.employer-gate-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:50%;background:#f0ece4;color:#34485b;font-size:25px;line-height:1}
+.employer-gate-kicker{margin-bottom:9px;color:#927343;font-size:10px;font-weight:800;letter-spacing:.16em}
+.employer-gate-card h2{max-width:420px;margin:0 38px 14px 0;color:#142d46;font:500 clamp(23px,4vw,29px)/1.2 Georgia,serif}
+.employer-gate-card p{margin:0 0 12px;color:#526171;font-size:14px;line-height:1.7}
+.employer-gate-card .employer-gate-emphasis{margin-top:17px;color:#142d46;font-size:13px;font-weight:850;letter-spacing:.04em}
+.employer-gate-actions{display:grid;gap:10px;margin-top:22px}
+.employer-gate-confirm{width:100%;min-height:48px;justify-content:center;background:#244b70;border-color:#244b70}
+.employer-gate-confirm:hover{background:#193a58;border-color:#193a58}
+.employer-gate-actions .btn{width:100%;justify-content:center;min-height:46px}
+.employer-gate-back{border:0;background:transparent;color:#687583;font-size:12px;padding:8px;cursor:pointer}
+@media(max-width:600px){.employer-gate-card{padding:30px 21px 22px;border-radius:18px}.employer-gate-card p{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -289,7 +307,7 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
 <nav class="links" aria-label="Navegação"><a href="#inicio">Início</a><a href="#vagas">Vagas</a><a href="#sobre" data-open-about>Sobre</a><a href="#empresas" data-open-enterprises>Empresas</a></nav>
 <div class="actions"><button class="btn outline" id="accountBtn">Entrar</button><button class="btn primary" id="profileBtn">Área do candidato</button><button class="btn soft hidden" id="applicationsBtn" type="button">Minhas candidaturas</button><a class="logout-link hidden" id="logoutBtn" href="#logout" aria-label="Sair da sua conta" onclick="logout();return false;">Sair</a></div>
 </div>
-<div class="home-questionnaire-bar">
+<div class="home-questionnaire-bar" data-employer-gate="questionnaire">
  <div class="wrap home-questionnaire-inner">
   <div><strong>Vamos entender a necessidade da sua empresa?</strong><span>Preencha o questionário de perfil da vaga, sem precisar criar uma conta.</span></div>
   <button class="btn qco-open" id="homeQuestionnaireBtn" type="button">Questionário de Perfil da Vaga →</button>
@@ -307,7 +325,7 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
 <div class="field"><label for="areaFilter">Área</label><select id="areaFilter"><option value="">Todas as áreas</option></select></div><div class="field"><label for="contractFilter">Contrato</label><select id="contractFilter"><option value="">Todos os contratos</option></select></div><div class="field"><label for="modeFilter">Modalidade</label><select id="modeFilter"><option value="">Todas as modalidades</option></select></div><button class="btn primary" type="submit">Buscar vagas</button>
 </form></div></div>
 <main class="section wrap" id="vagas"><div class="section-head"><div><div class="kicker">Oportunidades disponíveis</div><h2>Vagas abertas e Banco de Talentos</h2><p>Candidate-se às vagas abertas ou cadastre seu interesse nas oportunidades previstas.</p></div><span class="count" id="resultCount" aria-live="polite">Carregando vagas…</span></div><div class="jobs" id="jobList"><div class="empty">Carregando oportunidades…</div></div></main>
-<section class="section about" id="sobre"><div class="wrap about-grid"><div><div class="kicker">Sobre a JL RH</div><h2>Talentos e empresas conectados com propósito.</h2><p id="aboutText">A JL RH atua aproximando profissionais e empresas por meio de processos de recrutamento e seleção humanizados, ágeis e estratégicos.</p></div><div class="about-panel"><strong id="employerTitle">Está buscando profissionais para sua empresa?</strong><p id="employerText">Conte à nossa equipe sobre sua necessidade de contratação e conheça nossas soluções de recrutamento e seleção.</p><div style="margin-top:15px"><div class="about-side-whatsapp"><a class="btn primary" href="https://wa.me/5567981004098?text=Ol%C3%A1%2C%20gostaria%20de%20informar%20uma%20necessidade%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98100-4098</a><a class="btn primary" href="https://wa.me/5567981184098?text=Ol%C3%A1%2C%20gostaria%20de%20informar%20uma%20necessidade%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98118-4098</a></div></div></div></div></section>
+<section class="section about" id="sobre"><div class="wrap about-grid"><div><div class="kicker">Sobre a JL RH</div><h2>Talentos e empresas conectados com propósito.</h2><p id="aboutText">A JL RH atua aproximando profissionais e empresas por meio de processos de recrutamento e seleção humanizados, ágeis e estratégicos.</p></div><div class="about-panel" data-employer-gate><strong id="employerTitle">Está buscando profissionais para sua empresa?</strong><p id="employerText">Conte à nossa equipe sobre sua necessidade de contratação e conheça nossas soluções de recrutamento e seleção.</p><div style="margin-top:15px"><div class="about-side-whatsapp"><a class="btn primary" href="https://wa.me/5567981004098?text=Ol%C3%A1%2C%20gostaria%20de%20informar%20uma%20necessidade%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98100-4098</a><a class="btn primary" href="https://wa.me/5567981184098?text=Ol%C3%A1%2C%20gostaria%20de%20informar%20uma%20necessidade%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98118-4098</a></div></div></div></div></section>
 <section class="admin wrap hidden" id="adminPanel"><div class="section-head"><div><div class="kicker">Área restrita</div><h2>Painel administrativo</h2><p>Gestão centralizada das oportunidades, candidaturas e conteúdo.</p></div><button class="btn soft" type="button" onclick="document.getElementById('adminDrawer').classList.add('open')">☰ Menu lateral</button> <button class="btn outline" id="adminLogout">Sair do painel</button></div><div class="admin-grid" id="metrics"></div>
 <div class="admin-card"><div class="section-head"><div><h2 style="font-size:19px">Vagas</h2><p>Cadastre, edite, publique, encerre ou arquive oportunidades.</p></div><button class="btn primary" id="newJob">＋ Nova vaga</button></div><p class="hint">Use as setas para definir a ordem em que as oportunidades aparecerão na página inicial. A primeira da lista será exibida primeiro.</p><div class="table-wrap" id="jobsAdmin"></div></div>
 <div class="admin-card"><h3>Vagas arquivadas</h3><p class="hint">Consulte oportunidades vencidas, edite seus dados ou reative-as sem perder o histórico.</p><div class="table-wrap" id="archivedJobsAdmin"></div></div>
@@ -375,7 +393,7 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
      <section id="aboutEstrutura"><h3>Estrutura própria e inovação</h3>
       <p>Contamos com tecnologia, infraestrutura própria e sistemas integrados em nuvem para otimizar cada etapa do processo seletivo. Estamos preparados para ajudar você e sua empresa a encontrar o profissional adequado de forma ágil, segura e assertiva.</p>
      </section>
-     <section class="about-contact" id="aboutContato"><h4>Precisa de um recrutamento estratégico para sua empresa?</h4>
+     <section class="about-contact" id="aboutContato" data-employer-gate><h4>Precisa de um recrutamento estratégico para sua empresa?</h4>
       <p>Fale diretamente com nossa equipe através dos canais oficiais:</p>
       <div class="about-contact-actions">
        <a class="btn gold" href="https://api.whatsapp.com/send?phone=5567981004098&amp;text=Ol%C3%A1%2C%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98100-4098</a>
@@ -386,7 +404,7 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
     </article>
     <aside class="about-side">
      <div class="about-side-card"><h4>Seu próximo capítulo profissional</h4><p>Explore as oportunidades abertas e envie suas informações diretamente pelo portal.</p><a class="btn primary" href="#vagas" data-about-go-vagas style="width:100%">Ver vagas abertas</a></div>
-     <div class="about-side-card"><h4>Está recrutando?</h4><p>Quer divulgar uma oportunidade ou contratar nossa consultoria de RH? Fale conosco.</p><div class="about-side-whatsapp"><a class="btn primary" href="https://api.whatsapp.com/send?phone=5567981004098&amp;text=Ol%C3%A1%2C%20tenho%20uma%20vaga%20para%20divulgar." target="_blank" rel="noopener">WhatsApp +55 67 98100-4098</a><a class="btn primary" href="https://api.whatsapp.com/send?phone=5567981184098&amp;text=Ol%C3%A1%2C%20tenho%20uma%20vaga%20para%20divulgar." target="_blank" rel="noopener">WhatsApp +55 67 98118-4098</a></div></div>
+     <div class="about-side-card" data-employer-gate><h4>Está recrutando?</h4><p>Quer divulgar uma oportunidade ou contratar nossa consultoria de RH? Fale conosco.</p><div class="about-side-whatsapp"><a class="btn primary" href="https://api.whatsapp.com/send?phone=5567981004098&amp;text=Ol%C3%A1%2C%20tenho%20uma%20vaga%20para%20divulgar." target="_blank" rel="noopener">WhatsApp +55 67 98100-4098</a><a class="btn primary" href="https://api.whatsapp.com/send?phone=5567981184098&amp;text=Ol%C3%A1%2C%20tenho%20uma%20vaga%20para%20divulgar." target="_blank" rel="noopener">WhatsApp +55 67 98118-4098</a></div></div>
      <div class="about-side-card"><h4>Como trabalhamos</h4><ul><li>Processos seletivos ágeis e tecnológicos.</li><li>Alinhamento cultural e técnico rigoroso.</li><li>Suporte completo B2B para sua empresa.</li></ul></div>
     </aside>
    </div></main>
@@ -429,7 +447,7 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
       </div>
      </section>
      <section id="empValores"><div class="emp-pricing"><h4>Condições especiais para novos parceiros</h4><p>VALORES A COMBINAR</p></div></section>
-     <section class="emp-questionnaire-cta emp-questionnaire-cta-bottom"><div><strong>Quer detalhar sua necessidade de contratação?</strong><span>Envie o briefing da vaga para a equipe JL RH.</span></div><button class="btn qco-open" id="empQuestionnaireBottom" type="button">Questionário para empresas →</button></section><section class="emp-contact" id="empContato"><h4>Pronto para acelerar suas contratações?</h4><p>Fale diretamente com nossa equipe corporativa através dos canais oficiais:</p>
+     <section class="emp-questionnaire-cta emp-questionnaire-cta-bottom" data-employer-gate="questionnaire"><div><strong>Quer detalhar sua necessidade de contratação?</strong><span>Envie o briefing da vaga para a equipe JL RH.</span></div><button class="btn qco-open" id="empQuestionnaireBottom" type="button">Questionário para empresas →</button></section><section class="emp-contact" id="empContato" data-employer-gate><h4>Pronto para acelerar suas contratações?</h4><p>Fale diretamente com nossa equipe corporativa através dos canais oficiais:</p>
       <div class="emp-actions">
        <a class="btn gold" href="https://api.whatsapp.com/send?phone=5567981004098&amp;text=Ol%C3%A1%2C%20sou%20empres%C3%A1rio%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98100-4098</a>
        <a class="btn gold" href="https://api.whatsapp.com/send?phone=5567981184098&amp;text=Ol%C3%A1%2C%20sou%20empres%C3%A1rio%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98118-4098</a>
@@ -438,7 +456,7 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
      </section>
     </article>
     <aside class="emp-side">
-     <div class="emp-side-card"><h4>Está recrutando?</h4><p>Quer divulgar uma oportunidade no portal? Entre em contato com nossa equipe.</p><button class="btn primary" id="empHaveJob" type="button" style="width:100%">Tenho uma vaga</button></div>
+     <div class="emp-side-card" data-employer-gate><h4>Está recrutando?</h4><p>Quer divulgar uma oportunidade no portal? Entre em contato com nossa equipe.</p><button class="btn primary" id="empHaveJob" type="button" style="width:100%">Tenho uma vaga</button></div>
      <div class="emp-side-card"><h4>Conheça nossa história</h4><p>Saiba como nos especializamos em RH estratégico e tecnologia.</p><a class="btn outline" href="#sobre" data-emp-open-about style="width:100%">Sobre nós</a></div>
      <div class="emp-side-card"><h4>Vantagens para parceiros</h4><ul><li>Redução de turnover e custo de seleção.</li><li>Atendimento diário, inclusive feriados.</li><li>Suporte B2B personalizado.</li></ul></div>
     </aside>
@@ -448,6 +466,17 @@ a[href*="wa.me"]:hover,a[href*="api.whatsapp.com"]:hover,a[href*="whatsapp.com/s
  </div>
 </div>
 <aside class="admin-drawer" id="adminDrawer"><button class="close" type="button" onclick="document.getElementById('adminDrawer').classList.remove('open')">×</button><strong>JL RH · Administração</strong><button onclick="document.getElementById('adminPanel').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Visão geral</button><button onclick="document.getElementById('jobsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Oportunidades</button><button onclick="document.getElementById('appsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Candidaturas</button><button onclick="document.getElementById('candidatesAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Cadastros</button><button onclick="document.getElementById('adminLogout').click()">Sair</button></aside><div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Acessar</h2><p id="modalSubtitle"></p></div><button class="close" id="modalClose" type="button" aria-label="Fechar" onclick="closeModal()">×</button></div><div class="modal-body" id="modalBody"></div></div></div><div class="toast" id="toast" role="status"></div>
+<div class="employer-gate" id="employerGate" role="dialog" aria-modal="true" aria-labelledby="employerGateTitle" aria-hidden="true">
+ <div class="employer-gate-card">
+  <button class="employer-gate-close" id="employerGateClose" type="button" aria-label="Fechar aviso">×</button>
+  <div class="employer-gate-kicker">AVISO IMPORTANTE</div>
+  <h2 id="employerGateTitle">Esta seção é exclusiva para empresas.</h2>
+  <p>Se você deseja se candidatar a uma oportunidade, utilize a área <strong>Vagas abertas</strong> e faça seu cadastro por lá.</p>
+  <p>Mensagens de candidatura enviadas por este canal não serão consideradas. Este atendimento é destinado exclusivamente às necessidades de contratação de empresas.</p>
+  <p class="employer-gate-emphasis">Este canal é exclusivo para EMPRESAS.</p>
+  <div class="employer-gate-actions" id="employerGateActions"><button class="btn primary employer-gate-confirm" id="employerGateContinue" type="button">Sou empresa e quero prosseguir</button></div>
+ </div>
+</div>
 <script>
 const SUPABASE_URL="https://fcuotrlpvvvktmmsknue.supabase.co";
 const LOGOUT_FLAG_KEY="jl-rh-auth-logout:"+SUPABASE_URL.split("://").pop().split(".")[0];
@@ -459,6 +488,78 @@ const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLo
 let jobs=[],adminJobs=[],user=null,isAdmin=false,profile=null,adminApplications=[];
 function prepareNewLogin(){try{window.localStorage.removeItem(LOGOUT_FLAG_KEY)}catch(error){console.warn("Não foi possível limpar o sinal de saída:",error)}logoutInProgress=false}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200)}
+
+let employerGatePendingAction = null;
+function closeEmployerGate(){
+ const gate=$("employerGate");
+ if(!gate)return;
+ gate.classList.remove("open");
+ gate.setAttribute("aria-hidden","true");
+ document.body.classList.remove("employer-gate-open");
+ employerGatePendingAction=null;
+}
+function openEmployerGate(action=null){
+ const gate=$("employerGate"),actions=$("employerGateActions");
+ if(!gate||!actions)return;
+ employerGatePendingAction=typeof action==="function"?action:null;
+ actions.innerHTML='<button class="btn primary employer-gate-confirm" id="employerGateContinue" type="button">Sou empresa e quero prosseguir</button>';
+ $("employerGateContinue").addEventListener("click",()=>{
+  if(employerGatePendingAction){
+   const next=employerGatePendingAction;
+   closeEmployerGate();
+   next();
+   return;
+  }
+  $("employerGateActions").innerHTML=
+   '<p style="margin:0 0 3px;color:#142d46;font-weight:700">Escolha um dos canais de atendimento empresarial:</p>'+
+   '<a class="btn primary" data-gate-approved href="https://wa.me/5567981004098?text=Ol%C3%A1%2C%20gostaria%20de%20informar%20uma%20necessidade%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98100-4098</a>'+
+   '<a class="btn primary" data-gate-approved href="https://wa.me/5567981184098?text=Ol%C3%A1%2C%20gostaria%20de%20informar%20uma%20necessidade%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98118-4098</a>'+
+   '<button class="employer-gate-back" id="employerGateBack" type="button">Voltar ao aviso</button>';
+  $("employerGateBack").addEventListener("click",()=>openEmployerGate());
+ });
+ gate.classList.add("open");
+ gate.setAttribute("aria-hidden","false");
+ document.body.classList.add("employer-gate-open");
+ $("employerGateContinue").focus();
+}
+function handleEmployerGateClick(event){
+ const target=event.target instanceof Element?event.target:null;
+ if(!target||target.closest("[data-gate-approved]"))return;
+ const link=target.closest('a[href*="wa.me"],a[href*="api.whatsapp.com"],a[href*="whatsapp.com/send"]');
+ const gated=target.closest('[data-employer-gate],#homeQuestionnaireBtn,#empQuestionnaireBottom,#empHaveJob,[data-open-enterprises]');
+ if(!link&&!gated)return;
+ event.preventDefault();
+ event.stopPropagation();
+ if(typeof event.stopImmediatePropagation==="function")event.stopImmediatePropagation();
+ if(link){
+  const href=link.href;
+  openEmployerGate(()=>window.open(href,"_blank","noopener,noreferrer"));
+  return;
+ }
+ if(target.closest("[data-open-enterprises]")){
+  openEmployerGate(()=>openEnterprises());
+  return;
+ }
+ if(target.closest("#homeQuestionnaireBtn,#empQuestionnaireBottom")){
+  openEmployerGate(()=>openQuestionnaire());
+  return;
+ }
+ if(target.closest("#empHaveJob")){
+  openEmployerGate();
+  return;
+ }
+ const gatedSection=target.closest("[data-employer-gate]");
+ if(gatedSection&&gatedSection.getAttribute("data-employer-gate")==="questionnaire"){
+  openEmployerGate(()=>openQuestionnaire());
+  return;
+ }
+ openEmployerGate();
+}
+document.addEventListener("click",handleEmployerGateClick,true);
+$("employerGateClose").addEventListener("click",closeEmployerGate);
+$("employerGate").addEventListener("click",event=>{if(event.target===$("employerGate"))closeEmployerGate()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("employerGate").classList.contains("open"))closeEmployerGate()});
+
 function openModal(t,s,h){$("modalTitle").textContent=t;$("modalSubtitle").textContent=s||"";$("modalBody").innerHTML=h;brandWhatsAppButtons($("modalBody"));$("modalBg").classList.add("open");document.body.style.overflow="hidden"}
 function brandWhatsAppButtons(root=document){root.querySelectorAll('a[href*="wa.me"],a[href*="api.whatsapp.com"],a[href*="whatsapp.com/send"]').forEach(a=>{if(a.querySelector(".wa-logo"))return;const img=document.createElement("img");img.className="wa-logo";img.alt="";img.src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg";a.prepend(img)})}
 function closeModal(){$("modalBg").classList.remove("open");document.body.style.overflow=""}
