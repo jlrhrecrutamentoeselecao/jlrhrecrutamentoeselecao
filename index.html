@@ -849,7 +849,7 @@ function openServiceReportForm(){
  '<div class="field"><label for="srServiceEnd">Conclusão do atendimento</label><input id="srServiceEnd" type="date"></div>'+
  '<div class="field full"><label for="srObject">Objeto da prestação</label><textarea id="srObject" rows="2">Prestação de serviços especializados de recrutamento e seleção de profissionais, conforme demandas encaminhadas pela empresa contratante.</textarea></div>'+
  '<div class="field full"><label>4. Oportunidades abrangidas pelo relatório *</label><div class="report-job-list">'+options+'</div><small class="hint">É possível selecionar uma ou várias oportunidades da mesma empresa. Os indicadores automáticos consideram as candidaturas registradas no período informado.</small></div>'+
- '<div class="field full"><label for="srActivities">Atividades efetivamente executadas</label><textarea id="srActivities" rows="5">• Alinhamento do perfil profissional solicitado com a empresa contratante.\n• Divulgação das oportunidades e captação de profissionais.\n• Recebimento, análise e triagem de candidaturas.\n• Avaliação de compatibilidade dos perfis com os requisitos informados.\n• Contato e pré-seleção de candidatos, quando realizados.\n• Entrevistas e avaliações, quando realizadas.\n• Encaminhamento de candidatos à empresa contratante, quando realizado.\n• Acompanhamento do andamento dos processos seletivos.</textarea><small class="hint">Mantenha somente as atividades efetivamente realizadas no período.</small></div>'+
+ '<div class="field full"><label for="srActivities">Atividades efetivamente executadas</label><textarea id="srActivities" rows="5" placeholder="Informe, em tópicos, somente as atividades efetivamente executadas no período. Ex.: divulgação, triagem, entrevistas ou encaminhamento, conforme aplicável."></textarea><small class="hint">Não serão presumidas atividades. Registre somente aquelas efetivamente realizadas.</small></div>'+
  '<div class="field full"><label>5. Complementação dos resultados não registrados no sistema</label></div>'+
  '<div class="field"><label for="srTriaged">Candidatos triados / avaliados</label><input id="srTriaged" type="number" min="0" step="1" value="0"></div>'+
  '<div class="field"><label for="srInterviews">Entrevistas realizadas</label><input id="srInterviews" type="number" min="0" step="1" value="0"></div>'+
@@ -878,6 +878,8 @@ function generateServiceReport(e){
  const selected=[...form.querySelectorAll('input[name="reportJob"]:checked')].map(x=>x.value);
  if(!selected.length){toast("Selecione ao menos uma oportunidade.");return}
  const jobs=(adminJobs||[]).filter(j=>selected.includes(j.id));
+ const companyKeys=[...new Set(jobs.map(j=>norm(j.company||"")).filter(Boolean))];
+ if(companyKeys.length>1){toast("Selecione somente oportunidades vinculadas à mesma empresa contratante.");return}
  const company=v("srLegalName");
  if(!company){toast("Informe a razão social da empresa contratante.");return}
  const apps=(adminApplications||[]).filter(a=>selected.includes(a.job_id)&&a.created_at&&a.created_at.slice(0,10)>=start&&a.created_at.slice(0,10)<=end);
@@ -891,7 +893,8 @@ function generateServiceReport(e){
   const ja=apps.filter(a=>a.job_id===j.id);
   return "<tr><td>"+escH(j.title||"Oportunidade")+"</td><td>"+escH(j.area||"Não informada")+"</td><td>"+ja.length+"</td><td>"+ja.filter(a=>a.status==="interview").length+"</td><td>"+ja.filter(a=>a.status==="approved").length+"</td><td>"+escH(j.status==="published"?"Em andamento":j.status==="closed"?"Encerrada":j.status||"Não informado")+"</td></tr>";
  }).join("");
- const activityHtml=v("srActivities").split(/\n+/).map(x=>x.replace(/^[•\-]\s*/,"").trim()).filter(Boolean).map(x=>"<li>"+escH(x)+"</li>").join("");
+ const activityItems=v("srActivities").split(/\n+/).map(x=>x.replace(/^[•\-]\s*/,"").trim()).filter(Boolean);
+ const activityHtml=activityItems.length?activityItems.map(x=>"<li>"+escH(x)+"</li>").join(""):"<li>Não foram informadas atividades específicas para o período.</li>";
  const notes=v("srResultsNotes")?("<p>"+escH(v("srResultsNotes")).replace(/\n/g,"<br>")+"</p>"):"";
  const commercial=v("srAmount")||v("srPaymentStatus")||v("srPaymentMethod")||v("srDueDate")||v("srCommercialNotes");
  const commercialHtml=commercial?'<section><h2>6. Condições comerciais</h2><table><tbody><tr><th>Valor total</th><td>'+escH(money)+'</td><th>Situação</th><td>'+escH(v("srPaymentStatus")||"Não informado")+'</td></tr><tr><th>Forma de pagamento</th><td>'+escH(v("srPaymentMethod")||"Não informado")+'</td><th>Vencimento</th><td>'+fmtDate(v("srDueDate"))+'</td></tr></tbody></table>'+(v("srCommercialNotes")?'<p>'+escH(v("srCommercialNotes"))+'</p>':"")+'</section>':"";
