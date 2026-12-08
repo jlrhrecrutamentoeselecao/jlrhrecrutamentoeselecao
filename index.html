@@ -327,6 +327,12 @@ article.job:not(.job-talent):hover{border-color:#376b98!important}
  <div id="aiResponseWrap" class="profile-box hidden" style="margin-top:16px"><strong>Resposta da IA</strong><div id="aiResponse" style="white-space:pre-wrap;line-height:1.75;margin-top:8px;overflow-wrap:anywhere"></div><p class="hint" id="aiModelInfo" style="margin:10px 0 0"></p></div>
 </div>
 
+<div class="admin-card" id="serviceReportsCard">
+ <div class="section-head"><div><h2 style="font-size:19px">Relatórios de prestação de serviços</h2><p>Emissão de relatórios formais dos serviços de recrutamento e seleção prestados às empresas contratantes.</p></div><span class="tag">Documento corporativo</span></div>
+ <p class="hint">Selecione as oportunidades atendidas, informe os dados cadastrais e comerciais da contratante e complemente os resultados que não estejam registrados no sistema. O relatório será aberto para impressão ou salvamento em PDF.</p>
+ <button class="btn primary" id="serviceReportStart" type="button" onclick="openServiceReportForm()">＋ Gerar relatório de prestação de serviços</button>
+</div>
+
 <div class="admin-card"><div class="section-head"><div><h2 style="font-size:19px">Vagas</h2><p>Cadastre, edite, publique, encerre ou arquive oportunidades.</p></div><button class="btn primary" id="newJob">＋ Nova vaga</button></div><p class="hint">Use as setas para definir a ordem em que as oportunidades aparecerão na página inicial. A primeira da lista será exibida primeiro.</p><div class="table-wrap" id="jobsAdmin"></div></div>
 <div class="admin-card"><h3>Vagas arquivadas</h3><p class="hint">Consulte oportunidades vencidas, edite seus dados ou reative-as sem perder o histórico.</p><div class="table-wrap" id="archivedJobsAdmin"></div></div>
 <div class="admin-card"><h3>Candidaturas recebidas <span class="tag" id="unreadCount">Novas serão destacadas</span></h3><div class="admin-filters"><div class="field"><label for="appSearch">Buscar candidato</label><input id="appSearch" placeholder="Nome, e-mail, telefone ou vaga"></div><div class="field"><label for="appJobFilter">Vaga ativa</label><select id="appJobFilter"><option value="">Todas as vagas ativas</option></select></div><div class="field"><label for="appStateFilter">Estado do candidato</label><select id="appStateFilter"><option value="">Todos os estados</option></select></div><div class="field"><label for="appCityFilter">Cidade do candidato</label><select id="appCityFilter"><option value="">Todas as cidades</option></select></div><div class="field"><label for="appAreaFilter">Categoria / área</label><select id="appAreaFilter"><option value="">Todas as categorias</option></select></div><div class="field"><label for="appStatusFilter">Status da candidatura</label><select id="appStatusFilter"><option value="">Todos os status</option><option value="received">Recebida</option><option value="in_review">Em análise</option><option value="interview">Entrevista</option><option value="approved">Aprovada</option><option value="rejected">Não selecionada</option><option value="withdrawn">Retirada</option></select></div></div><p class="hint" id="appResultCount"></p><div class="table-wrap" id="appsAdmin"></div></div><div class="admin-card"><h3>Cadastros de candidatos</h3><p class="hint">Visão geral dos perfis, com filtros independentes por vaga oficial e pré-cadastro de banco de talentos. Os vínculos são identificados pelas candidaturas registradas.</p><div class="admin-filters candidate-admin-filters"><div class="field"><label for="candidateSearch">Buscar candidato</label><input id="candidateSearch" placeholder="Nome, e-mail, telefone ou área"></div><div class="field"><label for="candidateJobFilter">Vaga ou banco de talentos</label><select id="candidateJobFilter"><option value="">Todas as vagas e bancos</option></select></div><div class="field"><label for="candidateTypeFilter">Tipo de oportunidade</label><select id="candidateTypeFilter"><option value="">Todos os perfis</option><option value="official">Vagas oficiais</option><option value="talent">Bancos de talentos</option><option value="unlinked">Sem candidatura vinculada</option></select></div></div><p class="hint" id="candidateResultCount"></p><div class="table-wrap" id="candidatesAdmin"></div></div>
@@ -812,6 +818,106 @@ function renderAdminCandidates(){
  }).join("")+'</tbody></table>':'<p class="hint">Nenhum perfil corresponde aos filtros selecionados.</p>';
  $("candidateResultCount").textContent=list.length+" de "+profiles.length+" perfil(is)";
 }
+
+function openServiceReportForm(){
+ if(!isAdmin||!user){toast("Acesso restrito à administração.");return}
+ const available=(adminJobs||[]).filter(j=>j.status!=="archived");
+ const options=available.length?available.map(j=>'<label class="report-job-option"><input type="checkbox" name="reportJob" value="'+esc(j.id)+'"> <span><strong>'+esc(j.title||"Oportunidade")+'</strong><small>'+esc(j.company||"Empresa não informada")+' · '+esc(j.status==="published"?"Ativa":j.status==="closed"?"Encerrada":"Em cadastro")+'</small></span></label>').join(""):'<p class="hint">Não há oportunidades cadastradas para selecionar.</p>';
+ const today=new Date().toISOString().slice(0,10);
+ const number="JL-RH-"+today.replace(/-/g,"")+"-"+String(Date.now()).slice(-4);
+ const html='<form id="serviceReportForm" class="form-grid">'+
+ '<div class="field full"><label>Número do relatório</label><input id="srNumber" value="'+number+'" required></div>'+
+ '<div class="field full"><label>1. Identificação da empresa contratante</label></div>'+
+ '<div class="field"><label for="srLegalName">Razão social *</label><input id="srLegalName" required maxlength="180"></div>'+
+ '<div class="field"><label for="srTradeName">Nome fantasia</label><input id="srTradeName" maxlength="180"></div>'+
+ '<div class="field"><label for="srCnpj">CNPJ</label><input id="srCnpj" maxlength="24" placeholder="00.000.000/0000-00"></div>'+
+ '<div class="field"><label for="srPhone">Telefone</label><input id="srPhone" maxlength="40"></div>'+
+ '<div class="field full"><label for="srAddress">Endereço completo</label><input id="srAddress" maxlength="240"></div>'+
+ '<div class="field"><label for="srCity">Cidade/UF</label><input id="srCity" maxlength="100"></div>'+
+ '<div class="field"><label for="srEmail">E-mail institucional</label><input id="srEmail" type="email" maxlength="160"></div>'+
+ '<div class="field"><label for="srRepresentative">Representante / responsável</label><input id="srRepresentative" maxlength="160"></div>'+
+ '<div class="field"><label for="srPosition">Cargo do responsável</label><input id="srPosition" maxlength="120"></div>'+
+ '<div class="field full"><label>2. Identificação da prestadora de serviços — JL RH</label></div>'+
+ '<div class="field"><label for="srProviderCnpj">CNPJ da JL RH</label><input id="srProviderCnpj" maxlength="24"></div>'+
+ '<div class="field"><label for="srProviderResponsible">Responsável pela emissão</label><input id="srProviderResponsible" maxlength="160"></div>'+
+ '<div class="field full"><label for="srProviderAddress">Endereço da JL RH</label><input id="srProviderAddress" maxlength="240"></div>'+
+ '<div class="field"><label for="srProviderContact">Contato institucional</label><input id="srProviderContact" maxlength="160"></div>'+
+ '<div class="field full"><label>3. Período e objeto da prestação</label></div>'+
+ '<div class="field"><label for="srStart">Início do período *</label><input id="srStart" type="date" required></div>'+
+ '<div class="field"><label for="srEnd">Término do período *</label><input id="srEnd" type="date" required value="'+today+'"></div>'+
+ '<div class="field"><label for="srServiceStart">Início do atendimento</label><input id="srServiceStart" type="date"></div>'+
+ '<div class="field"><label for="srServiceEnd">Conclusão do atendimento</label><input id="srServiceEnd" type="date"></div>'+
+ '<div class="field full"><label for="srObject">Objeto da prestação</label><textarea id="srObject" rows="2">Prestação de serviços especializados de recrutamento e seleção de profissionais, conforme demandas encaminhadas pela empresa contratante.</textarea></div>'+
+ '<div class="field full"><label>4. Oportunidades abrangidas pelo relatório *</label><div class="report-job-list">'+options+'</div><small class="hint">É possível selecionar uma ou várias oportunidades da mesma empresa. Os indicadores automáticos consideram as candidaturas registradas no período informado.</small></div>'+
+ '<div class="field full"><label for="srActivities">Atividades efetivamente executadas</label><textarea id="srActivities" rows="5" placeholder="Informe, em tópicos, somente as atividades efetivamente executadas no período. Ex.: divulgação, triagem, entrevistas ou encaminhamento, conforme aplicável."></textarea><small class="hint">Não serão presumidas atividades. Registre somente aquelas efetivamente realizadas.</small></div>'+
+ '<div class="field full"><label>5. Complementação dos resultados não registrados no sistema</label></div>'+
+ '<div class="field"><label for="srTriaged">Candidatos triados / avaliados</label><input id="srTriaged" type="number" min="0" step="1" value="0"></div>'+
+ '<div class="field"><label for="srInterviews">Entrevistas realizadas</label><input id="srInterviews" type="number" min="0" step="1" value="0"></div>'+
+ '<div class="field"><label for="srForwarded">Candidatos encaminhados à contratante</label><input id="srForwarded" type="number" min="0" step="1" value="0"></div>'+
+ '<div class="field"><label for="srHired">Profissionais contratados</label><input id="srHired" type="number" min="0" step="1" value="0"></div>'+
+ '<div class="field full"><label for="srResultsNotes">Resultados, pendências e observações</label><textarea id="srResultsNotes" rows="3" placeholder="Informe resultados específicos, processos em andamento ou pendências."></textarea></div>'+
+ '<div class="field full"><label>6. Condições comerciais (preenchimento opcional)</label></div>'+
+ '<div class="field"><label for="srAmount">Valor total dos serviços (R$)</label><input id="srAmount" inputmode="decimal" placeholder="0,00"></div>'+
+ '<div class="field"><label for="srPaymentStatus">Situação do pagamento</label><select id="srPaymentStatus"><option value="">Não informado</option><option>Em aberto</option><option>Parcialmente pago</option><option>Quitado</option><option>Não aplicável</option></select></div>'+
+ '<div class="field"><label for="srPaymentMethod">Forma de pagamento</label><input id="srPaymentMethod" maxlength="100"></div>'+
+ '<div class="field"><label for="srDueDate">Vencimento</label><input id="srDueDate" type="date"></div>'+
+ '<div class="field full"><label for="srCommercialNotes">Observações comerciais</label><textarea id="srCommercialNotes" rows="2"></textarea></div>'+
+ '<div class="field full"><label for="srFinalNotes">7. Considerações finais</label><textarea id="srFinalNotes" rows="3" placeholder="Registro objetivo da execução dos serviços e da situação dos processos seletivos."></textarea></div>'+
+ '<div class="full modal-actions"><button class="btn outline" type="button" onclick="closeModal()">Cancelar</button><button class="btn primary" type="submit">Gerar relatório para revisão / PDF</button></div>'+
+ '<p class="hint full">O documento apresenta indicadores agregados. Nenhum nome, CPF, telefone ou e-mail de candidato será incluído. Os dados preenchidos nesta ficha serão utilizados apenas para gerar o documento nesta sessão.</p>'+
+ '</form>';
+ openModal("Relatório de prestação de serviços","Recrutamento e seleção para empresa contratante",html);
+ $("serviceReportForm").addEventListener("submit",generateServiceReport);
+}
+function generateServiceReport(e){
+ e.preventDefault();
+ if(!isAdmin||!user){toast("Acesso restrito à administração.");return}
+ const form=$("serviceReportForm"),v=id=>String($(id)?.value||"").trim(),num=id=>Math.max(0,Number($(id)?.value||0)||0);
+ const start=v("srStart"),end=v("srEnd");
+ if(!start||!end||end<start){toast("Informe um período válido para o relatório.");return}
+ const selected=[...form.querySelectorAll('input[name="reportJob"]:checked')].map(x=>x.value);
+ if(!selected.length){toast("Selecione ao menos uma oportunidade.");return}
+ const jobs=(adminJobs||[]).filter(j=>selected.includes(j.id));
+ const companyKeys=[...new Set(jobs.map(j=>norm(j.company||"")).filter(Boolean))];
+ if(companyKeys.length>1){toast("Selecione somente oportunidades vinculadas à mesma empresa contratante.");return}
+ const company=v("srLegalName");
+ if(!company){toast("Informe a razão social da empresa contratante.");return}
+ const apps=(adminApplications||[]).filter(a=>selected.includes(a.job_id)&&a.created_at&&a.created_at.slice(0,10)>=start&&a.created_at.slice(0,10)<=end);
+ const distinctCandidates=new Set(apps.map(a=>a.candidate_id).filter(Boolean)).size;
+ const countStatus=status=>apps.filter(a=>a.status===status).length;
+ const evaluated=apps.filter(a=>["in_review","interview","approved","rejected"].includes(a.status)).length;
+ const fmtDate=x=>x?new Date(x+"T12:00:00").toLocaleDateString("pt-BR"):"Não informado";
+ const escH=x=>esc(String(x??"").replace(/[<>]/g,""));
+ const money=v("srAmount")?("R$ "+v("srAmount")):"Não informado";
+ const jobRows=jobs.map(j=>{
+  const ja=apps.filter(a=>a.job_id===j.id);
+  return "<tr><td>"+escH(j.title||"Oportunidade")+"</td><td>"+escH(j.area||"Não informada")+"</td><td>"+ja.length+"</td><td>"+ja.filter(a=>a.status==="interview").length+"</td><td>"+ja.filter(a=>a.status==="approved").length+"</td><td>"+escH(j.status==="published"?"Em andamento":j.status==="closed"?"Encerrada":j.status||"Não informado")+"</td></tr>";
+ }).join("");
+ const activityItems=v("srActivities").split(/\n+/).map(x=>x.replace(/^[•\-]\s*/,"").trim()).filter(Boolean);
+ const activityHtml=activityItems.length?activityItems.map(x=>"<li>"+escH(x)+"</li>").join(""):"<li>Não foram informadas atividades específicas para o período.</li>";
+ const notes=v("srResultsNotes")?("<p>"+escH(v("srResultsNotes")).replace(/\n/g,"<br>")+"</p>"):"";
+ const commercial=v("srAmount")||v("srPaymentStatus")||v("srPaymentMethod")||v("srDueDate")||v("srCommercialNotes");
+ const commercialHtml=commercial?'<section><h2>6. Condições comerciais</h2><table><tbody><tr><th>Valor total</th><td>'+escH(money)+'</td><th>Situação</th><td>'+escH(v("srPaymentStatus")||"Não informado")+'</td></tr><tr><th>Forma de pagamento</th><td>'+escH(v("srPaymentMethod")||"Não informado")+'</td><th>Vencimento</th><td>'+fmtDate(v("srDueDate"))+'</td></tr></tbody></table>'+(v("srCommercialNotes")?'<p>'+escH(v("srCommercialNotes"))+'</p>':"")+'</section>':"";
+ const finalNotes=v("srFinalNotes")?'<p>'+escH(v("srFinalNotes")).replace(/\n/g,"<br>")+'</p>':"";
+ const report='<html lang="pt-BR"><head><meta charset="utf-8"><title>'+escH(v("srNumber")||"Relatório JL RH")+'</title><style>'+
+ '@page{size:A4;margin:18mm 16mm}*{box-sizing:border-box}body{font:11pt/1.55 Arial,sans-serif;color:#1b2b3a;margin:0}header{border-bottom:4px solid #b99a62;padding:0 0 15px;margin-bottom:22px}header .brand{font:700 17pt Georgia,serif;color:#142d46;letter-spacing:.02em}header .sub{font-size:8pt;letter-spacing:.16em;color:#8a744d;margin-top:3px;text-transform:uppercase}.meta{color:#657384;font-size:9pt;margin-top:12px}h1{font:500 20pt Georgia,serif;color:#142d46;margin:20px 0 5px;text-transform:uppercase}h2{font:700 12pt Arial,sans-serif;color:#142d46;border-bottom:1px solid #d8c7a5;padding-bottom:5px;margin:22px 0 10px}p{margin:7px 0}table{width:100%;border-collapse:collapse;margin:9px 0 14px;font-size:9.5pt}th,td{border:1px solid #dfe4e8;padding:7px 8px;text-align:left;vertical-align:top}th{background:#f3f0e9;color:#263d52;font-weight:700}ul{margin:7px 0;padding-left:21px}li{margin:4px 0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.metric{border:1px solid #dfe4e8;padding:10px;border-radius:5px}.metric b{display:block;font-size:17pt;color:#142d46}.muted{color:#657384;font-size:9pt}.signature{margin-top:42px;display:flex;justify-content:space-between;gap:30px}.signature div{width:48%;border-top:1px solid #7f8b96;padding-top:7px;text-align:center;font-size:9pt}.footer{margin-top:30px;border-top:1px solid #d8c7a5;padding-top:9px;text-align:center;color:#687687;font-size:8pt}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>'+
+ '<header><div class="brand">JL RH RECRUTAMENTO E SELEÇÃO</div><div class="sub">Relatório corporativo de prestação de serviços</div><div class="meta">Relatório nº '+escH(v("srNumber"))+' · Emitido em '+new Date().toLocaleDateString("pt-BR")+'</div></header>'+
+ '<h1>Relatório de prestação de serviços</h1><p><strong>Objeto:</strong> '+escH(v("srObject"))+'</p>'+
+ '<section><h2>1. Identificação das partes</h2><table><tbody><tr><th colspan="2">Empresa contratante</th><th colspan="2">Prestadora de serviços</th></tr><tr><td><strong>Razão social</strong></td><td>'+escH(company)+'</td><td><strong>Empresa</strong></td><td>JL RH Recrutamento e Seleção</td></tr><tr><td><strong>Nome fantasia</strong></td><td>'+escH(v("srTradeName")||"Não informado")+'</td><td><strong>CNPJ</strong></td><td>'+escH(v("srProviderCnpj")||"Não informado")+'</td></tr><tr><td><strong>CNPJ</strong></td><td>'+escH(v("srCnpj")||"Não informado")+'</td><td><strong>Responsável</strong></td><td>'+escH(v("srProviderResponsible")||"Não informado")+'</td></tr><tr><td><strong>Endereço</strong></td><td>'+escH(v("srAddress")||"Não informado")+'</td><td><strong>Endereço</strong></td><td>'+escH(v("srProviderAddress")||"Não informado")+'</td></tr><tr><td><strong>Cidade/UF</strong></td><td>'+escH(v("srCity")||"Não informado")+'</td><td><strong>Contato</strong></td><td>'+escH(v("srProviderContact")||"Não informado")+'</td></tr><tr><td><strong>Responsável</strong></td><td>'+escH(v("srRepresentative")||"Não informado")+' · '+escH(v("srPosition")||"")+'</td><td><strong>Contato da contratante</strong></td><td>'+escH(v("srPhone")||"Não informado")+' · '+escH(v("srEmail")||"")+'</td></tr></tbody></table></section>'+
+ '<section><h2>2. Período de referência</h2><p><strong>Período:</strong> '+fmtDate(start)+' a '+fmtDate(end)+' · <strong>Início do atendimento:</strong> '+fmtDate(v("srServiceStart"))+' · <strong>Conclusão:</strong> '+fmtDate(v("srServiceEnd"))+'</p></section>'+
+ '<section><h2>3. Oportunidades abrangidas</h2><table><thead><tr><th>Cargo / oportunidade</th><th>Área</th><th>Candidaturas registradas</th><th>Em entrevista</th><th>Aprovadas no sistema</th><th>Situação</th></tr></thead><tbody>'+jobRows+'</tbody></table></section>'+
+ '<section><h2>4. Atividades desenvolvidas</h2><ul>'+activityHtml+'</ul></section>'+
+ '<section><h2>5. Demonstrativo dos resultados</h2><div class="metrics"><div class="metric"><b>'+apps.length+'</b><span>Candidaturas registradas</span></div><div class="metric"><b>'+distinctCandidates+'</b><span>Candidatos distintos inscritos</span></div><div class="metric"><b>'+evaluated+'</b><span>Registros em etapas de avaliação*</span></div><div class="metric"><b>'+countStatus("interview")+'</b><span>Em etapa de entrevista no sistema</span></div><div class="metric"><b>'+num("srForwarded")+'</b><span>Encaminhados à contratante (informado)</span></div><div class="metric"><b>'+num("srHired")+'</b><span>Contratações (informado)</span></div></div><p class="muted">* Indicador calculado a partir dos status de candidatura registrados no sistema (em análise, entrevista, aprovada ou não selecionada). Quantidades de triagem, entrevistas realizadas, encaminhamentos e contratações complementadas manualmente pelo responsável.</p><p><strong>Triados / avaliados (informado):</strong> '+num("srTriaged")+' · <strong>Entrevistas realizadas (informado):</strong> '+num("srInterviews")+'</p>'+notes+'</section>'+
+ commercialHtml+
+ '<section><h2>'+(commercial?"7":"6")+'. Considerações finais</h2>'+(finalNotes||'<p>O presente relatório consolida as informações disponíveis no sistema e os dados complementares fornecidos pelo responsável, referentes aos serviços de recrutamento e seleção prestados à empresa contratante no período indicado.</p>')+'</section>'+
+ '<div class="signature"><div>'+escH(v("srProviderResponsible")||"Responsável pela emissão")+'<br>JL RH Recrutamento e Seleção</div><div>'+escH(v("srRepresentative")||"Representante da contratante")+'<br>Empresa contratante</div></div>'+
+ '<div class="footer">JL RH RECRUTAMENTO E SELEÇÃO · '+escH(v("srProviderContact"))+'<br>Documento emitido para conferência da empresa contratante.</div>'+
+ '<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},500)})<\/script></body></html>';
+ const win=window.open("","_blank");
+ if(!win){toast("O navegador bloqueou a abertura do relatório. Permita pop-ups para este site e tente novamente.");return}
+ win.document.open();win.document.write(report);win.document.close();closeModal();
+}
+
 async function loadAdmin(){
  const [j,a,p]=await Promise.all([
   db.from("jobs").select("*").order("sort_order",{ascending:true}).order("published_at",{ascending:false}),
