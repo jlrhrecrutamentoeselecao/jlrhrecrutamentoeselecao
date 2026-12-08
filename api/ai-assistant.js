@@ -1,7 +1,7 @@
 // Central de IA da JL RH — endpoint privado com resposta em streaming.
 const SUPABASE_URL = "https://fcuotrlpvvvktmmsknue.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CiJS1duH2KfASGLzZpAAbg_JmS6nHzP";
-const DEFAULT_MODEL = "openai/gpt-6.2-astra-fast";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, no-transform");
@@ -50,15 +50,15 @@ module.exports = async function handler(req, res) {
 
     const oidcHeader = req.headers["x-vercel-oidc-token"];
     const oidcToken = Array.isArray(oidcHeader) ? oidcHeader[0] : oidcHeader;
-    const gatewayToken = process.env.AI_GATEWAY_API_KEY || oidcToken || process.env.VERCEL_OIDC_TOKEN;
-    if (!gatewayToken) return res.status(503).json({ error: "A conexão segura com a IA ainda não está habilitada no projeto Vercel." });
+    const groqApiKey = process.env.GROQ_API_KEY;
+    if (!groqApiKey) return res.status(503).json({ error: "A conexão gratuita com a IA ainda não foi configurada. Adicione a chave da Groq nas variáveis do projeto Vercel." });
 
-    const model = process.env.AI_GATEWAY_MODEL || DEFAULT_MODEL;
-    const gatewayResponse = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+    const model = process.env.GROQ_MODEL || DEFAULT_MODEL;
+    const gatewayResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
-      headers: { Authorization: "Bearer " + gatewayToken, "Content-Type": "application/json" },
+      headers: { Authorization: "Bearer " + groqApiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model, stream: true, stream_options: { include_usage: true },
+        model, stream: true,
         messages: [
           { role: "system", content: "Você é o assistente interno da JL RH Recrutamento e Seleção, no Brasil. Ajude a equipe administrativa com recrutamento, seleção, relacionamento com empresas, processos de RH e redação profissional. Responda sempre em português brasileiro, com clareza e objetividade. Não invente dados, valores, acordos ou informações sobre pessoas. Quando faltarem informações, sinalize o que precisa ser confirmado. Textos contratuais e orientações jurídicas são apenas rascunhos informativos e devem ser revisados por profissional habilitado antes do uso. Não solicite dados pessoais sensíveis desnecessários." },
           { role: "user", content: message }
@@ -70,9 +70,7 @@ module.exports = async function handler(req, res) {
 
     if (!gatewayResponse.ok) {
       const diagnostic = await gatewayResponse.text().catch(() => "");
-      console.error("Falha no AI Gateway:", gatewayResponse.status, diagnostic.slice(0, 500));
-      if (gatewayResponse.status === 403 && diagnostic.includes("customer_verification_required"))
-        return res.status(503).json({ error: "O Vercel exige a verificação da conta com um cartão de crédito para liberar o AI Gateway. Confira as condições de cobrança no painel da Vercel." });
+      console.error("Falha na API Groq:", gatewayResponse.status, diagnostic.slice(0, 500));
       return res.status(502).json({ error: "A IA não conseguiu responder agora. Tente novamente em instantes." });
     }
 
