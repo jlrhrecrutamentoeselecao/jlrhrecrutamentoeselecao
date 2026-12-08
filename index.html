@@ -490,18 +490,41 @@ function openModal(t,s,h){$("modalTitle").textContent=t;$("modalSubtitle").textC
 async function sendAIMessage(event){
  event.preventDefault();
  if(!isAdmin||!user){toast("Apenas a administração pode utilizar a Central de IA.");return}
- const prompt=$("aiPrompt").value.trim(),button=$("aiSendButton"),status=$("aiStatus"),wrap=$("aiResponseWrap");
+ const prompt=$("aiPrompt").value.trim(),button=$("aiSendButton"),status=$("aiStatus"),wrap=$("aiResponseWrap"),output=$("aiResponse");
  if(!prompt)return;
- button.disabled=true;button.textContent="Consultando IA…";status.textContent="A IA está preparando uma resposta.";wrap.classList.add("hidden");
+ button.disabled=true;button.textContent="Gerando resposta…";status.textContent="A resposta aparecerá progressivamente.";output.textContent="";wrap.classList.remove("hidden");
  try{
   const {data,error}=await db.auth.getSession();
   if(error||!data.session?.access_token)throw new Error("Sua sessão expirou. Entre novamente.");
   const response=await fetch("/api/ai-assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({message:prompt})});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||"Não foi possível consultar a IA.");
-  $("aiResponse").textContent=result.text||"A IA não retornou conteúdo.";
-  $("aiModelInfo").textContent="Modelo: "+(result.model||"Vercel AI Gateway")+" · Revise as informações antes de utilizá-las.";
-  wrap.classList.remove("hidden");status.textContent="Resposta recebida. Nenhuma conversa foi salva no histórico.";
+  if(!response.ok){
+   const result=await response.json().catch(()=>({}));
+   throw new Error(result.error||"Não foi possível consultar a IA.");
+  }
+  if(!response.body)throw new Error("Este navegador não oferece suporte à resposta em streaming.");
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let buffer="",model="Vercel AI Gateway",received=false,finished=false;
+  const handleEvent=block=>{
+   const lines=block.split(/\\r?\\n/);let eventName="message",data=[];
+   for(const line of lines){if(line.startsWith("event:"))eventName=line.slice(6).trim();else if(line.startsWith("data:"))data.push(line.slice(5).trim())}
+   if(!data.length)return;
+   const raw=data.join("\\n");let item={};try{item=JSON.parse(raw)}catch(_){}
+   if(eventName==="meta"){model=item.model||model;return}
+   if(eventName==="error")throw new Error(item.error||"Falha durante a geração.");
+   if(eventName==="done"){finished=true;return}
+   if(typeof item.text==="string"){output.textContent+=item.text;received=true}
+  };
+  while(true){
+   const {value,done}=await reader.read();
+   if(done)break;
+   buffer+=decoder.decode(value,{stream:true});
+   const blocks=buffer.split(/\\r?\\n\\r?\\n/);buffer=blocks.pop()||"";
+   for(const block of blocks)handleEvent(block);
+  }
+  buffer+=decoder.decode();if(buffer.trim())handleEvent(buffer);
+  if(!received)throw new Error("A IA não retornou conteúdo.");
+  $("aiModelInfo").textContent="Modelo: "+model+" · Revise as informações antes de utilizá-las.";
+  status.textContent=finished?"Resposta concluída. Nenhuma conversa foi salva no histórico.":"Resposta recebida. Nenhuma conversa foi salva no histórico.";
  }catch(error){status.textContent=error.message||"Falha na conexão com a IA.";toast(status.textContent)}
  finally{button.disabled=false;button.textContent="Enviar para a IA"}
 }
