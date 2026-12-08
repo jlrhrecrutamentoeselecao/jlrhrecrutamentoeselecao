@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
   if(!title)return res.status(400).json({error:"A oportunidade precisa ter um título."});
   if(description.length>10000||extra.length>3000)return res.status(413).json({error:"Descrição ou instruções adicionais muito longas."});
   const imageData=String(body.referenceImage||"");
-  if(imageData && (!/^data:image\/(png|jpeg|webp);base64,/.test(imageData)||imageData.length>7*1024*1024))
+  if(imageData && (!/^data:image\/(png|jpeg|webp);base64,/.test(imageData)||imageData.length>4*1024*1024))
     return res.status(400).json({error:"A imagem de exemplo deve ser JPG, PNG ou WebP de até 5 MB."});
   try{
     const auth=await fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+match[1]}});
@@ -41,8 +41,8 @@ module.exports = async function handler(req, res) {
       "Orientações adicionais: "+(extra||"Nenhuma."),
       imageData?"Use a imagem de referência anexada como orientação de linguagem visual e composição, sem copiar textos ou marcas de terceiros.": "Não há imagem de referência."
     ].join("\n\n");
-    const parts=[{text:prompt}];
-    if(imageData){const m=imageData.match(/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/);if(m)parts.push({inlineData:{mime_type:m[1],data:m[2]}});}
+    const parts=[{text:prompt}];\n    try{const logo=await fetch("https://i.imgur.com/xu12NVa.png",{signal:AbortSignal.timeout(8000)});if(logo.ok){const bytes=Buffer.from(await logo.arrayBuffer());parts.push({inlineData:{mimeType:logo.headers.get("content-type")||"image/png",data:bytes.toString("base64")}});parts[0].text+="\\n\\nUse a imagem anexada do logotipo oficial da JL RH como referência exata da marca; preserve seu desenho e proporções, sem recriá-lo.";}}catch(_){}
+    if(imageData){const m=imageData.match(/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/);if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});}
     const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key="+encodeURIComponent(key),{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseModalities:["TEXT","IMAGE"],imageConfig:{aspectRatio:format==="Retrato 4:5"?"4:5":format==="Paisagem 16:9"?"16:9":"1:1"}}}),
