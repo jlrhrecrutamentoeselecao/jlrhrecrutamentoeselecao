@@ -96,6 +96,11 @@ module.exports = async function handler(req, res) {
     if (!gatewayResponse.ok) {
       const diagnostic = await gatewayResponse.text().catch(() => "");
       console.error("Falha no AI Gateway:", gatewayResponse.status, diagnostic.slice(0, 500));
+      if (gatewayResponse.status === 403 && diagnostic.includes("customer_verification_required")) {
+        return res.status(503).json({
+          error: "O Vercel exige a verificação da conta com um cartão de crédito para liberar o AI Gateway. Acesse o painel do AI Gateway na Vercel e conclua a verificação. Confira as condições de cobrança antes de confirmar."
+        });
+      }
       return res.status(502).json({ error: "A IA não conseguiu responder agora. Tente novamente em instantes." });
     }
 
