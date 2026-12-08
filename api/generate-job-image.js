@@ -42,7 +42,7 @@ module.exports = async function handler(req, res) {
       imageData?"Use a imagem de referência anexada como orientação de linguagem visual e composição, sem copiar textos ou marcas de terceiros.": "Não há imagem de referência."
     ].join("\n\n");
     const parts=[{text:prompt}];
-    if(imageData){const m=imageData.match(/^data:(image\\/(?:png|jpeg|webp));base64,(.+)$/);if(m)parts.push({inline_data:{mime_type:m[1],data:m[2]}});}
+    if(imageData){const m=imageData.match(/^data:(image\\/(?:png|jpeg|webp));base64,(.+)$/);if(m)parts.push({inlineData:{mime_type:m[1],data:m[2]}});}
     const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key="+encodeURIComponent(key),{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseModalities:["TEXT","IMAGE"],imageConfig:{aspectRatio:format==="Retrato 4:5"?"4:5":format==="Paisagem 16:9"?"16:9":"1:1"}}}),
