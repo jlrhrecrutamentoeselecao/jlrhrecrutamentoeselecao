@@ -61,8 +61,11 @@ module.exports = async function handler(req, res) {
       return res.status(403).json({ error: "A Central de IA está disponível somente para a administração." });
     }
 
-    // Em produção, o Vercel fornece OIDC automaticamente. A API key é um fallback opcional.
-    const gatewayToken = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+    // Nas Vercel Functions, o OIDC chega pelo header da requisição.
+    // A variável de ambiente permanece como fallback para build/local e a API key é opcional.
+    const oidcHeader = req.headers["x-vercel-oidc-token"];
+    const oidcToken = Array.isArray(oidcHeader) ? oidcHeader[0] : oidcHeader;
+    const gatewayToken = process.env.AI_GATEWAY_API_KEY || oidcToken || process.env.VERCEL_OIDC_TOKEN;
     if (!gatewayToken) {
       console.error("AI Gateway sem credencial de runtime. Verifique o OIDC do projeto Vercel.");
       return res.status(503).json({ error: "A conexão segura com a IA ainda não está habilitada no projeto Vercel." });
