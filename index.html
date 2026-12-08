@@ -497,28 +497,24 @@ async function sendAIMessage(event){
   const {data,error}=await db.auth.getSession();
   if(error||!data.session?.access_token)throw new Error("Sua sessão expirou. Entre novamente.");
   const response=await fetch("/api/ai-assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({message:prompt})});
-  if(!response.ok){
-   const result=await response.json().catch(()=>({}));
-   throw new Error(result.error||"Não foi possível consultar a IA.");
-  }
+  if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"Não foi possível consultar a IA.")}
   if(!response.body)throw new Error("Este navegador não oferece suporte à resposta em streaming.");
   const reader=response.body.getReader(),decoder=new TextDecoder();
   let buffer="",model="Vercel AI Gateway",received=false,finished=false;
   const handleEvent=block=>{
-   const lines=block.split(/\\r?\\n/);let eventName="message",data=[];
+   const lines=block.split(/\r?\n/);let eventName="message",data=[];
    for(const line of lines){if(line.startsWith("event:"))eventName=line.slice(6).trim();else if(line.startsWith("data:"))data.push(line.slice(5).trim())}
    if(!data.length)return;
-   const raw=data.join("\\n");let item={};try{item=JSON.parse(raw)}catch(_){}
+   const raw=data.join("\n");let item={};try{item=JSON.parse(raw)}catch(_){}
    if(eventName==="meta"){model=item.model||model;return}
    if(eventName==="error")throw new Error(item.error||"Falha durante a geração.");
    if(eventName==="done"){finished=true;return}
    if(typeof item.text==="string"){output.textContent+=item.text;received=true}
   };
   while(true){
-   const {value,done}=await reader.read();
-   if(done)break;
+   const {value,done}=await reader.read();if(done)break;
    buffer+=decoder.decode(value,{stream:true});
-   const blocks=buffer.split(/\\r?\\n\\r?\\n/);buffer=blocks.pop()||"";
+   const blocks=buffer.split(/\r?\n\r?\n/);buffer=blocks.pop()||"";
    for(const block of blocks)handleEvent(block);
   }
   buffer+=decoder.decode();if(buffer.trim())handleEvent(buffer);
