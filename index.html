@@ -1,4 +1,42 @@
 <!doctype html>
+
+async function sendAIMessage(event){
+ event.preventDefault();
+ if(!isAdmin||!user){toast("Apenas a administração pode utilizar a Central de IA.");return}
+ const prompt=$("aiPrompt").value.trim(),button=$("aiSendButton"),status=$("aiStatus"),wrap=$("aiResponseWrap"),output=$("aiResponse");
+ if(!prompt)return;
+ button.disabled=true;button.textContent="Gerando resposta…";status.textContent="A resposta aparecerá progressivamente.";output.textContent="";wrap.classList.remove("hidden");
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error||!data.session?.access_token)throw new Error("Sua sessão expirou. Entre novamente.");
+  const response=await fetch("/api/ai-assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({message:prompt})});
+  if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"Não foi possível consultar a IA.")}
+  if(!response.body)throw new Error("Este navegador não oferece suporte à resposta em streaming.");
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let buffer="",model="Vercel AI Gateway",received=false,finished=false;
+  const handleEvent=block=>{
+   const lines=block.split(/\r?\n/);let eventName="message",data=[];
+   for(const line of lines){if(line.startsWith("event:"))eventName=line.slice(6).trim();else if(line.startsWith("data:"))data.push(line.slice(5).trim())}
+   if(!data.length)return;
+   const raw=data.join("\n");let item={};try{item=JSON.parse(raw)}catch(_){}
+   if(eventName==="meta"){model=item.model||model;return}
+   if(eventName==="error")throw new Error(item.error||"Falha durante a geração.");
+   if(eventName==="done"){finished=true;return}
+   if(typeof item.text==="string"){output.textContent+=item.text;received=true}
+  };
+  while(true){
+   const {value,done}=await reader.read();if(done)break;
+   buffer+=decoder.decode(value,{stream:true});
+   const blocks=buffer.split(/\r?\n\r?\n/);buffer=blocks.pop()||"";
+   for(const block of blocks)handleEvent(block);
+  }
+  buffer+=decoder.decode();if(buffer.trim())handleEvent(buffer);
+  if(!received)throw new Error("A IA não retornou conteúdo.");
+  $("aiModelInfo").textContent="Modelo: "+model+" · Revise as informações antes de utilizá-las.";
+  status.textContent=finished?"Resposta concluída. Nenhuma conversa foi salva no histórico.":"Resposta recebida. Nenhuma conversa foi salva no histórico.";
+ }catch(error){status.textContent=error.message||"Falha na conexão com a IA.";toast(status.textContent)}
+ finally{button.disabled=false;button.textContent="Enviar para a IA"}
+}
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -290,15 +328,6 @@ article.job:not(.job-talent){border:1.5px solid #7da6ca!important}
 article.job.job-talent{border:1.5px solid #78b98b!important;background:linear-gradient(145deg,#f5fbf6 0%,#fff 72%)}
 article.job.job-talent:hover{border-color:#31965a!important}
 article.job:not(.job-talent):hover{border-color:#376b98!important}
-
-/* Menu administrativo recolhido por padrão; abre somente sob demanda. */
-.admin-heading{justify-content:flex-start;align-items:center;gap:16px}.admin-menu-toggle{position:fixed;top:16px;left:16px;z-index:90}
-.admin-menu-toggle{width:44px;height:44px;flex:0 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #ded6c7;border-radius:12px;background:#fffefa;color:var(--blue);box-shadow:0 5px 16px rgba(20,39,58,.06);transition:background .2s,border-color .2s,transform .2s}
-.admin-menu-toggle:hover{background:#f2eee6;border-color:var(--gold);transform:translateY(-1px)}
-.admin-menu-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:currentColor}
-.admin-heading>#adminLogout{margin-left:auto}
-.admin-drawer{visibility:hidden;pointer-events:none}
-.admin-drawer.open{visibility:visible;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -326,7 +355,7 @@ article.job:not(.job-talent):hover{border-color:#376b98!important}
 </form></div></div>
 <main class="section wrap" id="vagas"><div class="section-head"><div><div class="kicker">Oportunidades disponíveis</div><h2>Vagas abertas e Banco de Talentos</h2><p>Candidate-se às vagas abertas ou cadastre seu interesse nas oportunidades previstas.</p></div><span class="count" id="resultCount" aria-live="polite">Carregando vagas…</span></div><div class="jobs" id="jobList"><div class="empty">Carregando oportunidades…</div></div></main>
 <section class="section about" id="sobre"><div class="wrap about-grid"><div><div class="kicker">Sobre a JL RH</div><h2>Talentos e empresas conectados com propósito.</h2><p id="aboutText">A JL RH atua aproximando profissionais e empresas por meio de processos de recrutamento e seleção humanizados, ágeis e estratégicos.</p></div><div class="about-panel"><strong id="employerTitle">Está buscando profissionais para sua empresa?</strong><p id="employerText">Conte à nossa equipe sobre sua necessidade de contratação e conheça nossas soluções de recrutamento e seleção.</p><div style="margin-top:15px"><div class="about-side-whatsapp"><a class="btn primary" href="https://wa.me/5567981004098?text=Ol%C3%A1%2C%20gostaria%20de%20informar%20uma%20necessidade%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98100-4098</a><a class="btn primary" href="https://wa.me/5567981184098?text=Ol%C3%A1%2C%20gostaria%20de%20informar%20uma%20necessidade%20de%20recrutamento." target="_blank" rel="noopener">WhatsApp +55 67 98118-4098</a></div></div></div></div></section>
-<section class="admin wrap hidden" id="adminPanel"><div class="section-head admin-heading"><button class="admin-menu-toggle" id="adminMenuToggle" type="button" aria-label="Abrir menu administrativo" aria-controls="adminDrawer" aria-expanded="false" onclick="toggleAdminDrawer()" title="Abrir menu"><span></span><span></span><span></span></button><div><div class="kicker">Área restrita</div><h2>Painel administrativo</h2><p>Gestão centralizada das oportunidades, candidaturas e conteúdo.</p></div><button class="btn outline" id="adminLogout">Sair do painel</button></div><div class="admin-grid" id="metrics"></div>
+<section class="admin wrap hidden" id="adminPanel"><div class="section-head"><div><div class="kicker">Área restrita</div><h2>Painel administrativo</h2><p>Gestão centralizada das oportunidades, candidaturas e conteúdo.</p></div><button class="btn soft" type="button" onclick="document.getElementById('adminDrawer').classList.add('open')">☰ Menu lateral</button> <button class="btn outline" id="adminLogout">Sair do painel</button></div><div class="admin-grid" id="metrics"></div>
 <div class="admin-card" id="aiCentralCard">
  <div class="section-head"><div><h2 style="font-size:19px">Central de IA JL RH</h2><p>Assistente administrativo conectado ao Vercel AI Gateway. Esta é a base para os próximos módulos inteligentes.</p></div><span class="tag">IA integrada</span></div>
  <form id="aiAssistantForm" class="form-grid">
@@ -335,10 +364,11 @@ article.job:not(.job-talent):hover{border-color:#376b98!important}
  </form>
  <div id="aiResponseWrap" class="profile-box hidden" style="margin-top:16px"><strong>Resposta da IA</strong><div id="aiResponse" style="white-space:pre-wrap;line-height:1.75;margin-top:8px;overflow-wrap:anywhere"></div><p class="hint" id="aiModelInfo" style="margin:10px 0 0"></p></div>
 </div>
+
 <div class="admin-card"><div class="section-head"><div><h2 style="font-size:19px">Vagas</h2><p>Cadastre, edite, publique, encerre ou arquive oportunidades.</p></div><button class="btn primary" id="newJob">＋ Nova vaga</button></div><p class="hint">Use as setas para definir a ordem em que as oportunidades aparecerão na página inicial. A primeira da lista será exibida primeiro.</p><div class="table-wrap" id="jobsAdmin"></div></div>
 <div class="admin-card"><h3>Vagas arquivadas</h3><p class="hint">Consulte oportunidades vencidas, edite seus dados ou reative-as sem perder o histórico.</p><div class="table-wrap" id="archivedJobsAdmin"></div></div>
 <div class="admin-card"><h3>Candidaturas recebidas <span class="tag" id="unreadCount">Novas serão destacadas</span></h3><div class="admin-filters"><div class="field"><label for="appSearch">Buscar candidato</label><input id="appSearch" placeholder="Nome, e-mail, telefone ou vaga"></div><div class="field"><label for="appJobFilter">Vaga ativa</label><select id="appJobFilter"><option value="">Todas as vagas ativas</option></select></div><div class="field"><label for="appStateFilter">Estado do candidato</label><select id="appStateFilter"><option value="">Todos os estados</option></select></div><div class="field"><label for="appCityFilter">Cidade do candidato</label><select id="appCityFilter"><option value="">Todas as cidades</option></select></div><div class="field"><label for="appAreaFilter">Categoria / área</label><select id="appAreaFilter"><option value="">Todas as categorias</option></select></div><div class="field"><label for="appStatusFilter">Status da candidatura</label><select id="appStatusFilter"><option value="">Todos os status</option><option value="received">Recebida</option><option value="in_review">Em análise</option><option value="interview">Entrevista</option><option value="approved">Aprovada</option><option value="rejected">Não selecionada</option><option value="withdrawn">Retirada</option></select></div></div><p class="hint" id="appResultCount"></p><div class="table-wrap" id="appsAdmin"></div></div><div class="admin-card"><h3>Cadastros de candidatos</h3><p class="hint">Visão geral dos perfis, com filtros independentes por vaga oficial e pré-cadastro de banco de talentos. Os vínculos são identificados pelas candidaturas registradas.</p><div class="admin-filters candidate-admin-filters"><div class="field"><label for="candidateSearch">Buscar candidato</label><input id="candidateSearch" placeholder="Nome, e-mail, telefone ou área"></div><div class="field"><label for="candidateJobFilter">Vaga ou banco de talentos</label><select id="candidateJobFilter"><option value="">Todas as vagas e bancos</option></select></div><div class="field"><label for="candidateTypeFilter">Tipo de oportunidade</label><select id="candidateTypeFilter"><option value="">Todos os perfis</option><option value="official">Vagas oficiais</option><option value="talent">Bancos de talentos</option><option value="unlinked">Sem candidatura vinculada</option></select></div></div><p class="hint" id="candidateResultCount"></p><div class="table-wrap" id="candidatesAdmin"></div></div>
-<div class="admin-card"><h3>Questionários para empresas</h3><p class="hint">Todos os envios, inclusive de visitantes sem conta. Arquivar oculta o formulário da empresa; o administrador pode consultar, editar e devolver o acesso.</p><div class="table-wrap" id="companyQuestionnairesAdmin"></div></div><div class="admin-card"><h3>Contas empresariais</h3><div class="table-wrap" id="companyAccountsAdmin"></div></div>
+<div class="admin-card"><h3>Questionários para empresas</h3><p class="hint">Todos os envios, inclusive de visitantes sem conta. Arquivar oculta o formulário da empresa; o administrador pode consultar, editar e devolver o acesso.</p><div class="table-wrap" id="companyQuestionnairesAdmin"></div></div><div class="admin-card"><h3>Contas empresariais</h3><div class="table-wrap" id="companyAccountsAdmin"></div></div><div class="admin-card"><h3>Conteúdo da página inicial</h3><p class="hint">Edite os textos principais sem alterar o código do site.</p><form id="contentForm" class="form-grid" style="margin-top:14px"><div class="field full"><label>Título principal</label><input id="contentHeroTitle" maxlength="140"></div><div class="field full"><label>Subtítulo principal</label><textarea id="contentHeroSubtitle" rows="2"></textarea></div><div class="field full"><label>Texto sobre a JL RH</label><textarea id="contentAbout" rows="3"></textarea></div><div class="field full"><label>Título da área para empresas</label><input id="contentEmployerTitle"></div><div class="field full"><label>Texto da área para empresas</label><textarea id="contentEmployerText" rows="2"></textarea></div><div class="field full"><label>Frase do rodapé</label><input id="contentFooter"></div><div class="full"><button class="btn primary" type="submit">Salvar conteúdo</button></div></form></div>
 </section>
 
 <div class="qco-overlay" id="questionnaireOverlay" aria-hidden="true">
@@ -473,7 +503,7 @@ article.job:not(.job-talent):hover{border-color:#376b98!important}
   </div>
  </div>
 </div>
-<aside class="admin-drawer" id="adminDrawer"><button class="close" type="button" onclick="toggleAdminDrawer(false)">×</button><strong>JL RH · Administração</strong><button onclick="document.getElementById('adminPanel').scrollIntoView({behavior:'smooth'});toggleAdminDrawer(false)">Visão geral</button><button onclick="document.getElementById('jobsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Oportunidades</button><button onclick="document.getElementById('appsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Candidaturas</button><button onclick="document.getElementById('candidatesAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Cadastros</button><button onclick="document.getElementById('adminLogout').click()">Sair</button></aside><div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Acessar</h2><p id="modalSubtitle"></p></div><button class="close" id="modalClose" type="button" aria-label="Fechar" onclick="closeModal()">×</button></div><div class="modal-body" id="modalBody"></div></div></div><div class="toast" id="toast" role="status"></div>
+<aside class="admin-drawer" id="adminDrawer"><button class="close" type="button" onclick="document.getElementById('adminDrawer').classList.remove('open')">×</button><strong>JL RH · Administração</strong><button onclick="document.getElementById('adminPanel').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Visão geral</button><button onclick="document.getElementById('jobsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Oportunidades</button><button onclick="document.getElementById('appsAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Candidaturas</button><button onclick="document.getElementById('candidatesAdmin').scrollIntoView({behavior:'smooth'});document.getElementById('adminDrawer').classList.remove('open')">Cadastros</button><button onclick="document.getElementById('adminLogout').click()">Sair</button></aside><div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Acessar</h2><p id="modalSubtitle"></p></div><button class="close" id="modalClose" type="button" aria-label="Fechar" onclick="closeModal()">×</button></div><div class="modal-body" id="modalBody"></div></div></div><div class="toast" id="toast" role="status"></div>
 <script>
 const SUPABASE_URL="https://fcuotrlpvvvktmmsknue.supabase.co";
 const LOGOUT_FLAG_KEY="jl-rh-auth-logout:"+SUPABASE_URL.split("://").pop().split(".")[0];
@@ -486,44 +516,6 @@ let jobs=[],adminJobs=[],user=null,isAdmin=false,profile=null,adminApplications=
 function prepareNewLogin(){try{window.localStorage.removeItem(LOGOUT_FLAG_KEY)}catch(error){console.warn("Não foi possível limpar o sinal de saída:",error)}logoutInProgress=false}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200)}
 function openModal(t,s,h){$("modalTitle").textContent=t;$("modalSubtitle").textContent=s||"";$("modalBody").innerHTML=h;brandWhatsAppButtons($("modalBody"));$("modalBg").classList.add("open");document.body.style.overflow="hidden"}
-
-async function sendAIMessage(event){
- event.preventDefault();
- if(!isAdmin||!user){toast("Apenas a administração pode utilizar a Central de IA.");return}
- const prompt=$("aiPrompt").value.trim(),button=$("aiSendButton"),status=$("aiStatus"),wrap=$("aiResponseWrap"),output=$("aiResponse");
- if(!prompt)return;
- button.disabled=true;button.textContent="Gerando resposta…";status.textContent="A resposta aparecerá progressivamente.";output.textContent="";wrap.classList.remove("hidden");
- try{
-  const {data,error}=await db.auth.getSession();
-  if(error||!data.session?.access_token)throw new Error("Sua sessão expirou. Entre novamente.");
-  const response=await fetch("/api/ai-assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({message:prompt})});
-  if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"Não foi possível consultar a IA.")}
-  if(!response.body)throw new Error("Este navegador não oferece suporte à resposta em streaming.");
-  const reader=response.body.getReader(),decoder=new TextDecoder();
-  let buffer="",model="Vercel AI Gateway",received=false,finished=false;
-  const handleEvent=block=>{
-   const lines=block.split(/\r?\n/);let eventName="message",data=[];
-   for(const line of lines){if(line.startsWith("event:"))eventName=line.slice(6).trim();else if(line.startsWith("data:"))data.push(line.slice(5).trim())}
-   if(!data.length)return;
-   const raw=data.join("\n");let item={};try{item=JSON.parse(raw)}catch(_){}
-   if(eventName==="meta"){model=item.model||model;return}
-   if(eventName==="error")throw new Error(item.error||"Falha durante a geração.");
-   if(eventName==="done"){finished=true;return}
-   if(typeof item.text==="string"){output.textContent+=item.text;received=true}
-  };
-  while(true){
-   const {value,done}=await reader.read();if(done)break;
-   buffer+=decoder.decode(value,{stream:true});
-   const blocks=buffer.split(/\r?\n\r?\n/);buffer=blocks.pop()||"";
-   for(const block of blocks)handleEvent(block);
-  }
-  buffer+=decoder.decode();if(buffer.trim())handleEvent(buffer);
-  if(!received)throw new Error("A IA não retornou conteúdo.");
-  $("aiModelInfo").textContent="Modelo: "+model+" · Revise as informações antes de utilizá-las.";
-  status.textContent=finished?"Resposta concluída. Nenhuma conversa foi salva no histórico.":"Resposta recebida. Nenhuma conversa foi salva no histórico.";
- }catch(error){status.textContent=error.message||"Falha na conexão com a IA.";toast(status.textContent)}
- finally{button.disabled=false;button.textContent="Enviar para a IA"}
-}
 function brandWhatsAppButtons(root=document){root.querySelectorAll('a[href*="wa.me"],a[href*="api.whatsapp.com"],a[href*="whatsapp.com/send"]').forEach(a=>{if(a.querySelector(".wa-logo"))return;const img=document.createElement("img");img.className="wa-logo";img.alt="";img.src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg";a.prepend(img)})}
 function closeModal(){$("modalBg").classList.remove("open");document.body.style.overflow=""}
 function btnAction(label,fn,cls="outline"){return '<button class="btn '+cls+'" type="button" onclick="'+fn+'">'+label+'</button>'}
@@ -921,13 +913,10 @@ async function reactivateJob(id){await updateAdminJob(id,{status:"published",pub
 async function updateApplication(id,status){const {error}=await db.from("applications").update({status,updated_at:new Date().toISOString(),admin_seen_at:new Date().toISOString()}).eq("id",id);if(error){toast(error.message);return}await loadAdmin();toast("Candidatura atualizada.")}
 ["appSearch"].forEach(id=>$(id).addEventListener("input",renderAdminApplications));["appJobFilter","appStateFilter","appCityFilter","appAreaFilter","appStatusFilter"].forEach(id=>$(id).addEventListener("change",renderAdminApplications));
 $("candidateSearch").addEventListener("input",renderAdminCandidates);["candidateJobFilter","candidateTypeFilter"].forEach(id=>$(id).addEventListener("change",renderAdminCandidates));
-
+$("contentForm").addEventListener("submit",async e=>{e.preventDefault();const rows=[["hero_title",$("contentHeroTitle").value],["hero_subtitle",$("contentHeroSubtitle").value],["about_text",$("contentAbout").value],["employer_title",$("contentEmployerTitle").value],["employer_text",$("contentEmployerText").value],["footer_tagline",$("contentFooter").value]];for(const [key,body] of rows){const {error}=await db.from("site_content").upsert({content_key:key,title:key,body},{onConflict:"content_key"});if(error){toast(error.message);return}}await loadContent();toast("Conteúdo atualizado.")});
 async function loadContent(){const {data}=await db.from("site_content").select("content_key,body").in("content_key",["hero_title","hero_subtitle","about_text","employer_title","employer_text","footer_tagline"]);for(const x of data||[]){if(x.content_key==="hero_title")$("heroTitle").textContent=x.body;if(x.content_key==="hero_subtitle")$("heroSubtitle").textContent=x.body;if(x.content_key==="about_text")$("aboutText").textContent=x.body;if(x.content_key==="employer_title")$("employerTitle").textContent=x.body;if(x.content_key==="employer_text")$("employerText").textContent=x.body;if(x.content_key==="footer_tagline")$("footerTagline").textContent=x.body}}
 
 // A área Sobre abre em popup de tela cheia para visitantes e usuários autenticados.
-
-function toggleAdminDrawer(force){const drawer=$("adminDrawer"),button=$("adminMenuToggle");if(!drawer)return;const shouldOpen=typeof force==="boolean"?force:!drawer.classList.contains("open");drawer.classList.toggle("open",shouldOpen);if(button){button.setAttribute("aria-expanded",String(shouldOpen));button.setAttribute("aria-label",shouldOpen?"Fechar menu administrativo":"Abrir menu administrativo");button.title=shouldOpen?"Fechar menu":"Abrir menu"}}
-document.addEventListener("click",e=>{const drawer=$("adminDrawer"),button=$("adminMenuToggle");if(drawer?.classList.contains("open")&&!drawer.contains(e.target)&&!button?.contains(e.target))toggleAdminDrawer(false)});
 function openAbout(){const el=$("aboutOverlay");if(!el)return;el.classList.add("open");el.setAttribute("aria-hidden","false");document.body.classList.add("about-open");$("aboutPopupYear").textContent=new Date().getFullYear();$("aboutClose").focus()}
 function closeAbout(){const el=$("aboutOverlay");if(!el)return;el.classList.remove("open");el.setAttribute("aria-hidden","true");document.body.classList.remove("about-open")}
 brandWhatsAppButtons();
