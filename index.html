@@ -1,42 +1,4 @@
 <!doctype html>
-
-async function sendAIMessage(event){
- event.preventDefault();
- if(!isAdmin||!user){toast("Apenas a administração pode utilizar a Central de IA.");return}
- const prompt=$("aiPrompt").value.trim(),button=$("aiSendButton"),status=$("aiStatus"),wrap=$("aiResponseWrap"),output=$("aiResponse");
- if(!prompt)return;
- button.disabled=true;button.textContent="Gerando resposta…";status.textContent="A resposta aparecerá progressivamente.";output.textContent="";wrap.classList.remove("hidden");
- try{
-  const {data,error}=await db.auth.getSession();
-  if(error||!data.session?.access_token)throw new Error("Sua sessão expirou. Entre novamente.");
-  const response=await fetch("/api/ai-assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({message:prompt})});
-  if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"Não foi possível consultar a IA.")}
-  if(!response.body)throw new Error("Este navegador não oferece suporte à resposta em streaming.");
-  const reader=response.body.getReader(),decoder=new TextDecoder();
-  let buffer="",model="Vercel AI Gateway",received=false,finished=false;
-  const handleEvent=block=>{
-   const lines=block.split(/\r?\n/);let eventName="message",data=[];
-   for(const line of lines){if(line.startsWith("event:"))eventName=line.slice(6).trim();else if(line.startsWith("data:"))data.push(line.slice(5).trim())}
-   if(!data.length)return;
-   const raw=data.join("\n");let item={};try{item=JSON.parse(raw)}catch(_){}
-   if(eventName==="meta"){model=item.model||model;return}
-   if(eventName==="error")throw new Error(item.error||"Falha durante a geração.");
-   if(eventName==="done"){finished=true;return}
-   if(typeof item.text==="string"){output.textContent+=item.text;received=true}
-  };
-  while(true){
-   const {value,done}=await reader.read();if(done)break;
-   buffer+=decoder.decode(value,{stream:true});
-   const blocks=buffer.split(/\r?\n\r?\n/);buffer=blocks.pop()||"";
-   for(const block of blocks)handleEvent(block);
-  }
-  buffer+=decoder.decode();if(buffer.trim())handleEvent(buffer);
-  if(!received)throw new Error("A IA não retornou conteúdo.");
-  $("aiModelInfo").textContent="Modelo: "+model+" · Revise as informações antes de utilizá-las.";
-  status.textContent=finished?"Resposta concluída. Nenhuma conversa foi salva no histórico.":"Resposta recebida. Nenhuma conversa foi salva no histórico.";
- }catch(error){status.textContent=error.message||"Falha na conexão com a IA.";toast(status.textContent)}
- finally{button.disabled=false;button.textContent="Enviar para a IA"}
-}
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -516,6 +478,43 @@ let jobs=[],adminJobs=[],user=null,isAdmin=false,profile=null,adminApplications=
 function prepareNewLogin(){try{window.localStorage.removeItem(LOGOUT_FLAG_KEY)}catch(error){console.warn("Não foi possível limpar o sinal de saída:",error)}logoutInProgress=false}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200)}
 function openModal(t,s,h){$("modalTitle").textContent=t;$("modalSubtitle").textContent=s||"";$("modalBody").innerHTML=h;brandWhatsAppButtons($("modalBody"));$("modalBg").classList.add("open");document.body.style.overflow="hidden"}
+async function sendAIMessage(event){
+ event.preventDefault();
+ if(!isAdmin||!user){toast("Apenas a administração pode utilizar a Central de IA.");return}
+ const prompt=$("aiPrompt").value.trim(),button=$("aiSendButton"),status=$("aiStatus"),wrap=$("aiResponseWrap"),output=$("aiResponse");
+ if(!prompt)return;
+ button.disabled=true;button.textContent="Gerando resposta…";status.textContent="A resposta aparecerá progressivamente.";output.textContent="";wrap.classList.remove("hidden");
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error||!data.session?.access_token)throw new Error("Sua sessão expirou. Entre novamente.");
+  const response=await fetch("/api/ai-assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({message:prompt})});
+  if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"Não foi possível consultar a IA.")}
+  if(!response.body)throw new Error("Este navegador não oferece suporte à resposta em streaming.");
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let buffer="",model="Vercel AI Gateway",received=false,finished=false;
+  const handleEvent=block=>{
+   const lines=block.split(/\r?\n/);let eventName="message",data=[];
+   for(const line of lines){if(line.startsWith("event:"))eventName=line.slice(6).trim();else if(line.startsWith("data:"))data.push(line.slice(5).trim())}
+   if(!data.length)return;
+   const raw=data.join("\n");let item={};try{item=JSON.parse(raw)}catch(_){}
+   if(eventName==="meta"){model=item.model||model;return}
+   if(eventName==="error")throw new Error(item.error||"Falha durante a geração.");
+   if(eventName==="done"){finished=true;return}
+   if(typeof item.text==="string"){output.textContent+=item.text;received=true}
+  };
+  while(true){
+   const {value,done}=await reader.read();if(done)break;
+   buffer+=decoder.decode(value,{stream:true});
+   const blocks=buffer.split(/\r?\n\r?\n/);buffer=blocks.pop()||"";
+   for(const block of blocks)handleEvent(block);
+  }
+  buffer+=decoder.decode();if(buffer.trim())handleEvent(buffer);
+  if(!received)throw new Error("A IA não retornou conteúdo.");
+  $("aiModelInfo").textContent="Modelo: "+model+" · Revise as informações antes de utilizá-las.";
+  status.textContent=finished?"Resposta concluída. Nenhuma conversa foi salva no histórico.":"Resposta recebida. Nenhuma conversa foi salva no histórico.";
+ }catch(error){status.textContent=error.message||"Falha na conexão com a IA.";toast(status.textContent)}
+ finally{button.disabled=false;button.textContent="Enviar para a IA"}
+}
 function brandWhatsAppButtons(root=document){root.querySelectorAll('a[href*="wa.me"],a[href*="api.whatsapp.com"],a[href*="whatsapp.com/send"]').forEach(a=>{if(a.querySelector(".wa-logo"))return;const img=document.createElement("img");img.className="wa-logo";img.alt="";img.src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg";a.prepend(img)})}
 function closeModal(){$("modalBg").classList.remove("open");document.body.style.overflow=""}
 function btnAction(label,fn,cls="outline"){return '<button class="btn '+cls+'" type="button" onclick="'+fn+'">'+label+'</button>'}
