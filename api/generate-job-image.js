@@ -41,7 +41,8 @@ module.exports = async function handler(req, res) {
       "Orientações adicionais: "+(extra||"Nenhuma."),
       imageData?"Use a imagem de referência anexada como orientação de linguagem visual e composição, sem copiar textos ou marcas de terceiros.": "Não há imagem de referência."
     ].join("\n\n");
-    const parts=[{text:prompt}];\n    try{const logo=await fetch("https://i.imgur.com/xu12NVa.png",{signal:AbortSignal.timeout(8000)});if(logo.ok){const bytes=Buffer.from(await logo.arrayBuffer());parts.push({inlineData:{mimeType:logo.headers.get("content-type")||"image/png",data:bytes.toString("base64")}});parts[0].text+="\\n\\nUse a imagem anexada do logotipo oficial da JL RH como referência exata da marca; preserve seu desenho e proporções, sem recriá-lo.";}}catch(_){}
+    const parts=[{text:prompt}];
+    try{const logo=await fetch("https://i.imgur.com/xu12NVa.png",{signal:AbortSignal.timeout(8000)});if(logo.ok){const bytes=Buffer.from(await logo.arrayBuffer());parts.push({inlineData:{mimeType:logo.headers.get("content-type")||"image/png",data:bytes.toString("base64")}});parts[0].text+="\n\nUse a imagem anexada do logotipo oficial da JL RH como referência exata da marca; preserve seu desenho e proporções, sem recriá-lo.";}}catch(_){}
     if(imageData){const m=imageData.match(/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/);if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});}
     const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key="+encodeURIComponent(key),{
       method:"POST",headers:{"Content-Type":"application/json"},
