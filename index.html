@@ -814,8 +814,9 @@ function renderAdminCandidates(){
  $("candidatesAdmin").innerHTML=list.length?'<table class="table"><thead><tr><th>Nome</th><th>Contato</th><th>Localidade</th><th>Área de atuação</th><th>Vagas / bancos vinculados</th><th>Cadastro</th></tr></thead><tbody>'+list.map(p=>{
   const linked=(byCandidate.get(p.id)||[]).map(a=>jobById.get(a.job_id)).filter(Boolean),unique=[...new Map(linked.map(j=>[j.id,j])).values()];
   const labels=unique.length?unique.map(j=>'<span class="tag '+(j.contract==="Banco de Talentos"?"talent-pill":"")+'">'+esc(j.title)+'</span>').join(" "):'<span class="hint">Sem candidatura vinculada</span>';
-  return '<tr><td><strong>'+esc(p.full_name||"Sem nome")+'</strong></td><td>'+esc(p.email||"")+'<br>'+esc(p.phone||"")+'</td><td>'+esc([p.city,p.state].filter(Boolean).join(" / ")||"Não informado")+'</td><td>'+esc(p.headline||"Não informada")+'</td><td>'+labels+'</td><td>'+btnAction("Ver cadastro","viewCandidate(\''+p.id+'\')","primary")+'</td></tr>'
+  return '<tr><td><strong>'+esc(p.full_name||"Sem nome")+'</strong></td><td>'+esc(p.email||"")+'<br>'+esc(p.phone||"")+'</td><td>'+esc([p.city,p.state].filter(Boolean).join(" / ")||"Não informado")+'</td><td>'+esc(p.headline||"Não informada")+'</td><td>'+labels+'</td><td><a class="candidate-view-link" href="#candidate-profile" data-candidate-id="'+esc(p.id)+'">Ver cadastro</a></td></tr>'
  }).join("")+'</tbody></table>':'<p class="hint">Nenhum perfil corresponde aos filtros selecionados.</p>';
+ const candidateRoot=$("candidatesAdmin");if(candidateRoot&&candidateRoot.dataset.profileLinksBound!=="1"){candidateRoot.dataset.profileLinksBound="1";candidateRoot.addEventListener("click",event=>{const link=event.target.closest("a[data-candidate-id]");if(!link||!candidateRoot.contains(link))return;event.preventDefault();const id=link.dataset.candidateId;if(id)window.viewCandidate(id)})}
  $("candidateResultCount").textContent=list.length+" de "+profiles.length+" perfil(is)";
 }
 
