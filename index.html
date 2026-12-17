@@ -980,7 +980,7 @@ async function viewCandidate(id){
   openModal("Cadastro completo do candidato",p.full_name||"Perfil profissional",html);
  }catch(error){console.error("Falha ao abrir cadastro do candidato:",error);toast("Não foi possível abrir o cadastro: "+(error.message||"erro inesperado"))}
 }
-async function openResume(path){
+// Disponibiliza a ação usada pelo botão renderizado no painel administrativo.\nwindow.viewCandidate = viewCandidate;\n\nasync function openResume(path){
 if(!path)return;
 const {data,error}=await db.storage.from("candidate-resumes").createSignedUrl(path,300);
 if(error){toast(error.message||"Não foi possível abrir o currículo.");return}
